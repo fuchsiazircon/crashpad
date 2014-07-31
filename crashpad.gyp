@@ -19,8 +19,10 @@
       'type': 'none',
       'suppress_wildcard': 1,
       'dependencies': [
+        'compat/compat.gyp:*',
       ],
       'sources': [
+        'crashpad.doxy.h',
         'package.h',
       ],
     },
