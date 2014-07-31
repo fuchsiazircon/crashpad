@@ -17,30 +17,11 @@
     {
       'target_name': 'All',
       'type': 'none',
+      'suppress_wildcard': 1,
       'dependencies': [
-        'client/client.gyp:*',
-        'client/client_test.gyp:*',
-        'compat/compat.gyp:*',
-        'handler/handler.gyp:*',
-        'handler/handler_test.gyp:*',
-        'minidump/minidump.gyp:*',
-        'minidump/minidump_test.gyp:*',
-        'snapshot/snapshot.gyp:*',
-        'snapshot/snapshot_test.gyp:*',
-        'test/test.gyp:*',
-        'test/test_test.gyp:*',
-        'tools/tools.gyp:*',
-        'util/util.gyp:*',
-        'util/util_test.gyp:*',
       ],
       'sources': [
-        'doc/support/crashpad.doxy.h',
         'package.h',
-      ],
-      'conditions': [
-        ['OS!="mac" and OS!="win"', {
-          'suppress_wildcard': 1,
-        }],
       ],
     },
   ],

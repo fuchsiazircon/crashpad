@@ -1,15 +1,14 @@
-Name: Google Test (googletest)
+Name: Google C++ Testing Framework (googletest)
 Short Name: gtest
-URL: https://github.com/google/googletest/
+URL: https://googletest.googlecode.com/
 Revision: See DEPS
 License: BSD 3-clause
-License File: gtest/googletest/LICENSE
+License File: gtest/LICENSE
 Security Critical: no
 
 Description:
-Google Test (Google C++ Testing Framework) is Google’s framework for writing C++
-tests on a variety of platforms. It includes Google Mock, an extension for
-writing and using C++ mock classes.
+Google C++ Testing Framework (or Google Test for short) is Google’s framework
+for writing C++ tests on a variety of platforms.
 
 Local Modifications:
 None
