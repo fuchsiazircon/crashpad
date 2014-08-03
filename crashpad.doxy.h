@@ -19,3 +19,6 @@
 
 //! \namespace crashpad::internal
 //! \brief The internal namespace, not for public use.
+
+//! \namespace crashpad::test
+//! \brief The testing namespace, for use in test code only.
