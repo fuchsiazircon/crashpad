@@ -21,6 +21,7 @@
       'dependencies': [
         'compat/compat.gyp:*',
         'minidump/minidump.gyp:*',
+        'tools/tools.gyp:*',
         'util/util.gyp:*',
       ],
       'sources': [
