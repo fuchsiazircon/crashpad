@@ -19,6 +19,7 @@
       'type': 'none',
       'suppress_wildcard': 1,
       'dependencies': [
+        'client/client.gyp:*',
         'compat/compat.gyp:*',
         'minidump/minidump.gyp:*',
         'tools/tools.gyp:*',
