@@ -21,7 +21,9 @@
 #ifdef _WIN64
 typedef __int64 ssize_t;
 #else
-typedef _W64 int ssize_t;
+typedef __w64 int ssize_t;
 #endif
+
+typedef unsigned long pid_t;
 
 #endif  // CRASHPAD_COMPAT_WIN_SYS_TYPES_H_
