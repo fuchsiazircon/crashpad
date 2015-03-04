@@ -30,9 +30,7 @@ namespace internal {
 //!     location in \a file_reader, and returns it in \a dictionary.
 //!
 //! \return `true` on success, with \a dictionary set by replacing its contents.
-//!     `false` on failure, with a message logged. If any individual strings
-//!     cannot be read, or if any duplicate keys are found, it is not considered
-//!     an error, although a message will be logged.
+//!     `false` on failure, with a message logged.
 bool ReadMinidumpSimpleStringDictionary(
     FileReaderInterface* file_reader,
     const MINIDUMP_LOCATION_DESCRIPTOR& location,
