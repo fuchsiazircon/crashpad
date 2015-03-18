@@ -28,7 +28,7 @@
         'util/util.gyp:*',
       ],
       'sources': [
-        'crashpad.doxy.h',
+        'doc/crashpad.doxy.h',
         'package.h',
       ],
     },
