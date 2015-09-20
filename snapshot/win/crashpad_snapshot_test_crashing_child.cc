@@ -12,8 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#include <stdint.h>
-#include <stdlib.h>
 #include <windows.h>
 
 #include "base/logging.h"
@@ -33,7 +31,7 @@ int main(int argc, char* argv[]) {
   CHECK(client.UseHandler());
 
   HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
-  CHECK_NE(out, INVALID_HANDLE_VALUE);
+  PCHECK(out != INVALID_HANDLE_VALUE) << "GetStdHandle";
   crashpad::WinVMAddress break_address = CurrentAddress();
   crashpad::CheckedWriteFile(out, &break_address, sizeof(break_address));
 
