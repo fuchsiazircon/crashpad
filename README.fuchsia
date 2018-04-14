@@ -1,1 +1,5 @@
-Upstream Git: https://chromium.googlesource.com/crashpad/crashpad
+Name: crashpad
+Upstream git: https://chromium.googlesource.com/crashpad/crashpad
+Description:
+
+Crashpad is a crash-reporting system.
