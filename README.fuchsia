@@ -1,0 +1,7 @@
+Name: crashpad
+License: Apache 2.0
+License File: LICENSE
+Upstream Git: https://chromium.googlesource.com/crashpad/crashpad
+Description:
+
+Crashpad is a crash-reporting system.
