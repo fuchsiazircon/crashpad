@@ -5,3 +5,14 @@ Upstream Git: https://chromium.googlesource.com/crashpad/crashpad
 Description:
 
 Crashpad is a crash-reporting system.
+
+Local changes:
+None
+
+If you need to change something in third_party/crashpad, please make the change
+upstream, then roll into third_party/crashpad (see update-from-upstream in this
+directory or do equivalent steps manually).
+
+Additionally, Crashpad and third_party/crashpad/mini_chromium/mini_chromium are
+pinned in garnet/manifest/third_party, so once you've pushed the changes, that
+manifest will need to be updated.
