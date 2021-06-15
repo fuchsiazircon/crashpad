@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "a4c00237_7a013694",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 29352
+      },
+      "writtenOn": "2021-06-15T16:07:07Z",
+      "side": 1,
+      "message": "I wonder what would happen if there was an OWNERS file upstream?",
+      "revId": "e6ca8d3e6c3bccf0c744b7b9fd70321919165d5f",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "76f23c20_90a7af6c",
         "filename": "OWNERS",
         "patchSetId": 1
@@ -37,6 +54,29 @@
       "writtenOn": "2021-06-15T15:53:39Z",
       "side": 1,
       "message": "Same with me. How are we choosing the owners? I am not even using Fuchsia git for almost an year and never used this one.",
+      "revId": "e6ca8d3e6c3bccf0c744b7b9fd70321919165d5f",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "54c8be58_3728f12c",
+        "filename": "OWNERS",
+        "patchSetId": 1
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 29352
+      },
+      "writtenOn": "2021-06-15T16:07:07Z",
+      "side": 1,
+      "message": "you can just put me and scottmg@",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 4,
+        "endChar": 20
+      },
       "revId": "e6ca8d3e6c3bccf0c744b7b9fd70321919165d5f",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
