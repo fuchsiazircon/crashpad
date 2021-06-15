@@ -43,6 +43,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b6ad5cf6_d9efc364",
+        "filename": "OWNERS",
+        "patchSetId": 1
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 47508
+      },
+      "writtenOn": "2021-06-15T19:18:08Z",
+      "side": 1,
+      "message": "can you also remove me?",
+      "range": {
+        "startLine": 2,
+        "startChar": 0,
+        "endLine": 2,
+        "endChar": 22
+      },
+      "revId": "e6ca8d3e6c3bccf0c744b7b9fd70321919165d5f",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "df312e3e_ded004db",
         "filename": "OWNERS",
         "patchSetId": 1
