@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "d1abcc6a_57ba8443",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 48504
+      },
+      "writtenOn": "2021-06-15T19:21:40Z",
+      "side": 1,
+      "message": "We would create a Fuchsia.owners, I believe.",
+      "parentUuid": "a4c00237_7a013694",
+      "revId": "e6ca8d3e6c3bccf0c744b7b9fd70321919165d5f",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "76f23c20_90a7af6c",
         "filename": "OWNERS",
         "patchSetId": 1
@@ -31,6 +49,30 @@
       "writtenOn": "2021-06-15T14:58:24Z",
       "side": 1,
       "message": "I don\u0027t think I should be an owner (I don\u0027t even know the product)",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 1,
+        "endChar": 20
+      },
+      "revId": "e6ca8d3e6c3bccf0c744b7b9fd70321919165d5f",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fdef3f19_ab11dc0c",
+        "filename": "OWNERS",
+        "patchSetId": 1
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 48504
+      },
+      "writtenOn": "2021-06-15T19:21:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "76f23c20_90a7af6c",
       "range": {
         "startLine": 1,
         "startChar": 0,
@@ -64,6 +106,30 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "69871b98_8b092efb",
+        "filename": "OWNERS",
+        "patchSetId": 1
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 48504
+      },
+      "writtenOn": "2021-06-15T19:21:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b6ad5cf6_d9efc364",
+      "range": {
+        "startLine": 2,
+        "startChar": 0,
+        "endLine": 2,
+        "endChar": 22
+      },
+      "revId": "e6ca8d3e6c3bccf0c744b7b9fd70321919165d5f",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "df312e3e_ded004db",
@@ -81,6 +147,24 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "86adff18_b2ab8e27",
+        "filename": "OWNERS",
+        "patchSetId": 1
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 48504
+      },
+      "writtenOn": "2021-06-15T19:21:40Z",
+      "side": 1,
+      "message": "Done. See http://go/fuchsia-third-party-owners-faq for more",
+      "parentUuid": "df312e3e_ded004db",
+      "revId": "e6ca8d3e6c3bccf0c744b7b9fd70321919165d5f",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "54c8be58_3728f12c",
@@ -94,6 +178,30 @@
       "writtenOn": "2021-06-15T16:07:07Z",
       "side": 1,
       "message": "you can just put me and scottmg@",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 4,
+        "endChar": 20
+      },
+      "revId": "e6ca8d3e6c3bccf0c744b7b9fd70321919165d5f",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e7b6fa12_9107d042",
+        "filename": "OWNERS",
+        "patchSetId": 1
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 48504
+      },
+      "writtenOn": "2021-06-15T19:21:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "54c8be58_3728f12c",
       "range": {
         "startLine": 1,
         "startChar": 0,
