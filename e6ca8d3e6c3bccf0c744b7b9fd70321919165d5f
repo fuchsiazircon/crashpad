@@ -22,6 +22,23 @@
       },
       "revId": "e6ca8d3e6c3bccf0c744b7b9fd70321919165d5f",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "df312e3e_ded004db",
+        "filename": "OWNERS",
+        "patchSetId": 1
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 36360
+      },
+      "writtenOn": "2021-06-15T15:53:39Z",
+      "side": 1,
+      "message": "Same with me. How are we choosing the owners? I am not even using Fuchsia git for almost an year and never used this one.",
+      "revId": "e6ca8d3e6c3bccf0c744b7b9fd70321919165d5f",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
