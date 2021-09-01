@@ -16,6 +16,24 @@
       "message": "This has de-facto forked us from upstream. Does this mean that every commit from upstream now has to be manually cherry-picked into Fuchsia?",
       "revId": "8f5fbd460264b9ac500c3e8f494ea9d5b3e4cb91",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "50979714_4773ccea",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 31066
+      },
+      "writtenOn": "2021-09-01T15:54:23Z",
+      "side": 1,
+      "message": "This is a copybara mirror, we are stripping directories for license reasons.",
+      "parentUuid": "073e1ea9_2eda92d4",
+      "revId": "8f5fbd460264b9ac500c3e8f494ea9d5b3e4cb91",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
