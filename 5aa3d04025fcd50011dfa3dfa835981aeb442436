@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9d56a6b3_0f981971",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 45625
+      },
+      "writtenOn": "2022-06-01T18:30:59Z",
+      "side": 1,
+      "message": "Hey Joshua, \n\nAdding you as a reviewer for a Fuchsia fix b/c you\u0027ve reviewed some Crashpad changes recently. ",
+      "revId": "5aa3d04025fcd50011dfa3dfa835981aeb442436",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
