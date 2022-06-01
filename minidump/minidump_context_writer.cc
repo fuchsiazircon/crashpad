@@ -14,10 +14,10 @@
 
 #include "minidump/minidump_context_writer.h"
 
-#include <windows.h>
 #include <dbghelp.h>
 #include <stdint.h>
 #include <string.h>
+#include <windows.h>
 
 #include "base/compiler_specific.h"
 #include "base/logging.h"
@@ -50,8 +50,7 @@ static_assert(sizeof(MinidumpContextAMD64) == sizeof(CONTEXT), "CONTEXT size");
 
 }  // namespace
 
-MinidumpContextWriter::~MinidumpContextWriter() {
-}
+MinidumpContextWriter::~MinidumpContextWriter() {}
 
 // static
 std::unique_ptr<MinidumpContextWriter>
@@ -128,9 +127,7 @@ MinidumpContextX86Writer::MinidumpContextX86Writer()
   context_.context_flags = kMinidumpContextX86;
 }
 
-MinidumpContextX86Writer::~MinidumpContextX86Writer() {
-}
-
+MinidumpContextX86Writer::~MinidumpContextX86Writer() {}
 
 void MinidumpContextX86Writer::InitializeFromSnapshot(
     const CPUContextX86* context_snapshot) {
@@ -196,8 +193,7 @@ MinidumpContextAMD64Writer::MinidumpContextAMD64Writer()
   context_.context_flags = kMinidumpContextAMD64;
 }
 
-MinidumpContextAMD64Writer::~MinidumpContextAMD64Writer() {
-}
+MinidumpContextAMD64Writer::~MinidumpContextAMD64Writer() {}
 
 // static
 void* MinidumpContextAMD64Writer::operator new(size_t size) {
@@ -288,8 +284,8 @@ bool MinidumpContextAMD64Writer::WriteObject(FileWriterInterface* file_writer) {
   memcpy(buf, &context_, sizeof(context_));
 
   if (xsave_entries_.size() > 0) {
-    MinidumpContextExHeader context_ex = {{0}, {0}, {0}};
-    MinidumpXSaveAreaHeader xsave_header = {0};
+    MinidumpContextExHeader context_ex = {{0, 0}, {0, 0}, {0, 0}};
+    MinidumpXSaveAreaHeader xsave_header = {0, 0, {}};
 
     // CONTEXT_EX goes directly after the CONTEXT. |offset| is relative to
     // &CONTEXT_EX.
