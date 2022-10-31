@@ -13,7 +13,6 @@
 # limitations under the License.
 
 load("//third_party/crashpad:copts.bzl", "CRASHPAD_COMMON_COPTS")
-load("//tools/build_defs/apple:ios.bzl", "ios_unit_test")
 
 licenses(["notice"])
 
@@ -42,10 +41,6 @@ cc_library(
         "crashpad_info.cc",
         "settings.cc",
     ] + select({
-        "//tools/cc_target_os:apple": [],
-        "//tools/cc_target_os:windows": [
-            "crash_report_database_win.cc",
-        ],
         "//conditions:default": [
             "crashpad_info_note.S",
             "crash_report_database_generic.cc",
@@ -60,68 +55,20 @@ cc_library(
         "simple_address_range_bag.h",
         "simple_string_dictionary.h",
     ],
-    compatible_with = ["//buildenv/target:non_prod"],
     copts = CRASHPAD_COMMON_COPTS,
     features = ["-use_header_modules"],
     linkopts = select({
-        "//tools/cc_target_os:platform_macos": [],
-        "//tools/cc_target_os:windows": [
-            "rpcrt4.lib",
-        ],
+        "//build/bazel/platforms/os:mac": [],
         "//conditions:default": [],
     }),
     deps = [
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/util",
-        "//third_party/mini_chromium:base",
+        "//third_party/crashpad/compat",
+        "//third_party/crashpad/util",
+        "@mini_chromium//:base",
     ] + select({
-        "//tools/cc_target_os:platform_ios": [
-            ":common_apple",
-        ],
-        "//tools/cc_target_os:platform_macos": [":common_apple"],
+        "//build/bazel/platforms/os:mac": [":common_apple"],
         "//conditions:default": [],
     }),
-)
-
-objc_library(
-    name = "common_apple",
-    srcs = [
-        "annotation.h",
-        "crash_report_database.h",
-        "crashpad_client.h",
-        "settings.h",
-    ],
-    hdrs = select({
-        "//tools/cc_target_os:platform_ios": [
-            "ios_handler/exception_processor.h",
-            "simulate_crash_ios.h",
-            "upload_behavior_ios.h",
-        ],
-        "//conditions:default": [],
-    }),
-    aspect_hints = [
-        # This target's headers contain C++ and cannot be imported from Swift.
-        "//tools/build_defs/swift:no_module",
-    ],
-    compatible_with = ["//buildenv/target:non_prod"],
-    copts = [
-        "-Ithird_party/mini_chromium/mini_chromium",
-    ],
-    features = ["-layering_check"],
-    non_arc_srcs = [
-        "crash_report_database_mac.mm",
-    ] + select({
-        "//tools/cc_target_os:platform_ios": [
-            "ios_handler/exception_processor.mm",
-        ],
-        "//conditions:default": [],
-    }),
-    tags = ["maconly"],
-    deps = [
-        "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/util",
-        "//third_party/crashpad/crashpad/util:util_mac",
-    ],
 )
 
 cc_library(
@@ -129,24 +76,10 @@ cc_library(
     srcs = [
         "prune_crash_reports.cc",
     ] + select({
-        "//tools/cc_target_os:platform_macos": [
+        "//build/bazel/platforms/os:mac": [
             "crashpad_client_mac.cc",
             "simulate_crash_mac.cc",
             "simulate_crash_mac.h",
-        ],
-        "//tools/cc_target_os:platform_ios": [
-            "crashpad_client_ios.cc",
-            "ios_handler/in_process_handler.cc",
-            "ios_handler/in_process_handler.h",
-            "ios_handler/in_process_intermediate_dump_handler.cc",
-            "ios_handler/in_process_intermediate_dump_handler.h",
-            "ios_handler/prune_intermediate_dumps_and_crash_reports_thread.h",
-            "ios_handler/prune_intermediate_dumps_and_crash_reports_thread.cc",
-            "simulate_crash_ios.h",
-        ],
-        "//tools/cc_target_os:windows": [
-            "crashpad_client_win.cc",
-            "simulate_crash_win.h",
         ],
         "//conditions:default": [
             "client_argv_handling.cc",
@@ -167,44 +100,27 @@ cc_library(
         "simple_string_dictionary.h",
         "simulate_crash.h",
     ] + select({
-        "//tools/cc_target_os:platform_ios": [
-            "upload_behavior_ios.h",
-        ],
-        "//conditions:default": [
-        ],
+        "//conditions:default": [],
     }),
-    compatible_with = ["//buildenv/target:non_prod"],
     copts = CRASHPAD_COMMON_COPTS,
     features = ["-use_header_modules"],
     linkopts = select({
-        "//tools/cc_target_os:platform_macos": [],
-        "//tools/cc_target_os:windows": [
-            "rpcrt4.lib",
-        ],
+        "//build/bazel/platforms/os:mac": [],
         "//conditions:default": [],
     }),
     deps = [
         ":common",
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/util",
-        "//third_party/mini_chromium:base",
+        "//third_party/crashpad/compat",
+        "//third_party/crashpad/util",
+        "@mini_chromium//:base",
     ] + select({
-        "//tools/cc_target_os:platform_macos": [
-            "//third_party/crashpad/crashpad/util:util_mac",
-            "//third_party/mini_chromium:base_mac",
+        "//build/bazel/platforms/os:mac": [
+            "//third_party/crashpad/util:util_mac",
+            "@mini_chromium//:base_mac",
         ],
-        "//tools/cc_target_os:platform_ios": [
-            ":common_apple",
-            "//third_party/crashpad/crashpad/handler:common",
-            "//third_party/crashpad/crashpad/minidump",
-            "//third_party/crashpad/crashpad/snapshot",
-            "//third_party/crashpad/crashpad/util:util_mac",
-            "//third_party/mini_chromium:base_mac",
-        ],
-        "//tools/cc_target_os:windows": [],
         "//conditions:default": [
-            "//third_party/crashpad/crashpad/external_libraries/lss",
+            "//third_party/crashpad/third_party/lss",
         ],
     }),
 )
@@ -215,43 +131,8 @@ cc_library(
     tags = ["linuxonly"],
     deps = [
         ":client",
-        "//third_party/crashpad/crashpad/util:no_cfi_icall",
-        "//third_party/mini_chromium:base",
-    ],
-)
-
-objc_library(
-    name = "client_ios_test_lib",
-    testonly = 1,
-    srcs = CRASHPAD_TEST_SOURCES + [
-        "ios_handler/in_process_handler_test.cc",
-        "ios_handler/in_process_intermediate_dump_handler_test.cc",
-    ],
-    features = ["-layering_check"],
-    non_arc_srcs = [
-        "crashpad_client_ios_test.mm",
-        "ios_handler/exception_processor_test.mm",
-    ],
-    tags = ["iosonly"],
-    deps = [
-        ":client",
-        "//testing/base/public:gunit_no_google3",
-        "//third_party/apple_frameworks:XCTest",
-        "//third_party/crashpad/crashpad/test",
-        "//third_party/mini_chromium:base",
-        "//third_party/mini_chromium:testing",
-    ],
-    alwayslink = 1,
-)
-
-ios_unit_test(
-    name = "client_ios_test",
-    minimum_os_version = "13.0",
-    runner = "//testing/utp/ios:IOS_LATEST",
-    tags = ["iosonly"],
-    deps = [
-        ":client_ios_test_lib",
-        "//third_party/objective_c/google_toolbox_for_mac:GTM_GoogleTestRunner_GTM_USING_XCTEST",
+        "//third_party/crashpad/util:no_cfi_icall",
+        "@mini_chromium//:base",
     ],
 )
 
@@ -261,36 +142,31 @@ cc_test(
         # This is !iOS because GTEST_SKIP will fail when using GTM.
         "crash_report_database_test.cc",
     ] + select({
-        "//tools/cc_target_os:platform_macos": ["simulate_crash_mac_test.cc"],
-        "//tools/cc_target_os:platform_ios": [],
-        "//tools/cc_target_os:windows": ["crashpad_client_win_test.cc"],
+        "//build/bazel/platforms/os:mac": ["simulate_crash_mac_test.cc"],
         "//conditions:default": ["crashpad_client_linux_test.cc"],
     }),
     copts = CRASHPAD_COMMON_COPTS + [
         "-Wno-non-virtual-dtor",
     ],
     data = select({
-        "//tools/cc_target_os:windows": [
-            "//third_party/crashpad/crashpad/handler:crashpad_handler.com",
-        ],
         "//conditions:default": [
-            "//third_party/crashpad/crashpad/handler:crashpad_handler",
+            "//third_party/crashpad/handler:crashpad_handler",
         ],
     }),
     features = ["-use_header_modules"],
     deps = [
         ":client",
-        "//testing/base/public:gunit_no_google3",
+        "@com_google_googletest//:gtest_main",
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/snapshot",
-        "//third_party/crashpad/crashpad/test",
-        "//third_party/crashpad/crashpad/test:googlemock_main",
-        "//third_party/crashpad/crashpad/util",
-        "//third_party/mini_chromium:base",
+        "//third_party/crashpad/compat",
+        "//third_party/crashpad/snapshot",
+        "//third_party/crashpad/test",
+        "//third_party/crashpad/test:googlemock_main",
+        "//third_party/crashpad/util",
+        "@mini_chromium//:base",
     ] + select({
-        "//tools/cc_target_os:platform_macos": [
-            "//third_party/crashpad/crashpad/util:util_mac",
+        "//build/bazel/platforms/os:mac": [
+            "//third_party/crashpad/util:util_mac",
         ],
         "//conditions:default": [],
     }),

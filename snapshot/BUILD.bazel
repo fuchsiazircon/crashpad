@@ -13,8 +13,6 @@
 # limitations under the License.
 
 load("//third_party/crashpad:copts.bzl", "CRASHPAD_COMMON_COPTS")
-load("//tools/build_defs/apple:ios.bzl", "ios_unit_test")
-load("//tools/build_defs/apple:resources.bzl", "apple_resource_group")
 
 licenses(["notice"])
 
@@ -122,28 +120,6 @@ CRASHPAD_SNAPSHOT_MACOS_TEXTUAL_HEADERS = [
     "mac/process_types/nlist.proctype",
 ]
 
-CRASHPAD_SNAPSHOT_IOS_SOURCES = [
-    "ios/exception_snapshot_ios_intermediate_dump.cc",
-    "ios/intermediate_dump_reader_util.cc",
-    "ios/memory_snapshot_ios_intermediate_dump.cc",
-    "ios/module_snapshot_ios_intermediate_dump.cc",
-    "ios/process_snapshot_ios_intermediate_dump.cc",
-    "ios/system_snapshot_ios_intermediate_dump.cc",
-    "ios/thread_snapshot_ios_intermediate_dump.cc",
-    "mac/cpu_context_mac.cc",
-]
-
-CRASHPAD_SNAPSHOT_IOS_HEADERS = [
-    "ios/exception_snapshot_ios_intermediate_dump.h",
-    "ios/intermediate_dump_reader_util.h",
-    "ios/memory_snapshot_ios_intermediate_dump.h",
-    "ios/module_snapshot_ios_intermediate_dump.h",
-    "ios/process_snapshot_ios_intermediate_dump.h",
-    "ios/system_snapshot_ios_intermediate_dump.h",
-    "ios/thread_snapshot_ios_intermediate_dump.h",
-    "mac/cpu_context_mac.h",
-]
-
 CRASHPAD_SNAPSHOT_POSIX_SOURCES = [
     "posix/timezone.cc",
 ]
@@ -196,42 +172,42 @@ CRASHPAD_SNAPSHOT_LINUX_HEADERS = [
     "sanitized/thread_snapshot_sanitized.h",
 ]
 
+CRASHPAD_SNAPSHOT_FUCHSIA_SOURCES = [
+    "crashpad_types/crashpad_info_reader.cc",
+    "crashpad_types/image_annotation_reader.cc",
+    "elf/elf_dynamic_array_reader.cc",
+    "elf/elf_image_reader.cc",
+    "elf/elf_symbol_table_reader.cc",
+    "elf/module_snapshot_elf.cc",
+    "fuchsia/cpu_context_fuchsia.cc",
+    "fuchsia/exception_snapshot_fuchsia.cc",
+    "fuchsia/memory_map_fuchsia.cc",
+    "fuchsia/memory_map_region_snapshot_fuchsia.cc",
+    "fuchsia/process_reader_fuchsia.cc",
+    "fuchsia/process_snapshot_fuchsia.cc",
+    "fuchsia/system_snapshot_fuchsia.cc",
+    "fuchsia/thread_snapshot_fuchsia.cc",
+]
+
+CRASHPAD_SNAPSHOT_FUCHSIA_HEADERS = [
+    "crashpad_types/crashpad_info_reader.h",
+    "crashpad_types/image_annotation_reader.h",
+    "elf/elf_dynamic_array_reader.h",
+    "elf/elf_image_reader.h",
+    "elf/elf_symbol_table_reader.h",
+    "elf/module_snapshot_elf.h",
+    "fuchsia/cpu_context_fuchsia.h",
+    "fuchsia/exception_snapshot_fuchsia.h",
+    "fuchsia/memory_map_fuchsia.h",
+    "fuchsia/memory_map_region_snapshot_fuchsia.h",
+    "fuchsia/process_reader_fuchsia.h",
+    "fuchsia/process_snapshot_fuchsia.h",
+    "fuchsia/system_snapshot_fuchsia.h",
+    "fuchsia/thread_snapshot_fuchsia.h",
+]
+
 CRASHPAD_SNAPSHOT_LINUX_TEXTUAL_HEADERS = [
     "linux/signal_context.h",
-]
-
-CRASHPAD_SNAPSHOT_WINDOWS_SOURCES = [
-    "crashpad_types/crashpad_info_reader.cc",
-    "crashpad_types/crashpad_info_reader.h",
-    "win/capture_memory_delegate_win.cc",
-    "win/capture_memory_delegate_win.h",
-    "win/cpu_context_win.cc",
-    "win/cpu_context_win.h",
-    "win/exception_snapshot_win.cc",
-    "win/exception_snapshot_win.h",
-    "win/memory_map_region_snapshot_win.cc",
-    "win/memory_map_region_snapshot_win.h",
-    "win/module_snapshot_win.cc",
-    "win/module_snapshot_win.h",
-    "win/pe_image_annotations_reader.cc",
-    "win/pe_image_annotations_reader.h",
-    "win/pe_image_reader.cc",
-    "win/pe_image_reader.h",
-    "win/pe_image_resource_reader.cc",
-    "win/pe_image_resource_reader.h",
-    "win/process_reader_win.cc",
-    "win/process_reader_win.h",
-    "win/process_snapshot_win.cc",
-    "win/process_snapshot_win.h",
-    "win/process_subrange_reader.cc",
-    "win/process_subrange_reader.h",
-    "win/system_snapshot_win.cc",
-    "win/system_snapshot_win.h",
-    "win/thread_snapshot_win.cc",
-    "win/thread_snapshot_win.h",
-]
-
-CRASHPAD_SNAPSHOT_WINDOWS_HEADERS = [
 ]
 
 CRASHPAD_SNAPSHOT_X86_SOURCES = [
@@ -249,44 +225,32 @@ cc_library(
     name = "snapshot",
     srcs = CRASHPAD_SNAPSHOT_SOURCES +
            select({
-               "//tools/cc_target_os:platform_macos": CRASHPAD_SNAPSHOT_MACOS_SOURCES +
-                                                      CRASHPAD_SNAPSHOT_POSIX_SOURCES,
-               "//tools/cc_target_os:platform_ios": CRASHPAD_SNAPSHOT_IOS_SOURCES +
-                                                    CRASHPAD_SNAPSHOT_POSIX_SOURCES,
-               "//tools/cc_target_os:windows": CRASHPAD_SNAPSHOT_WINDOWS_SOURCES,
-               "//conditions:default": CRASHPAD_SNAPSHOT_LINUX_SOURCES +
+               "@platforms//os:osx": CRASHPAD_SNAPSHOT_MACOS_SOURCES +
+                                     CRASHPAD_SNAPSHOT_POSIX_SOURCES,
+               "//build/bazel/platforms/os:fuchsia": CRASHPAD_SNAPSHOT_FUCHSIA_SOURCES +
+                                                     CRASHPAD_SNAPSHOT_POSIX_SOURCES,
+               "@platforms//os:linux": CRASHPAD_SNAPSHOT_LINUX_SOURCES +
                                        CRASHPAD_SNAPSHOT_POSIX_SOURCES,
            }) +
            select({
-               "//tools/target_cpu:k8": CRASHPAD_SNAPSHOT_X86_SOURCES,
-               "//tools/target_cpu:haswell": CRASHPAD_SNAPSHOT_X86_SOURCES,
-               "//tools/target_cpu:x86": CRASHPAD_SNAPSHOT_X86_SOURCES,
-               "//tools/target_cpu:x86_64": CRASHPAD_SNAPSHOT_X86_SOURCES,
+               "@platforms//cpu:x86_64": CRASHPAD_SNAPSHOT_X86_SOURCES,
                "//conditions:default": [],
            }),
     hdrs = CRASHPAD_SNAPSHOT_HEADERS +
            select({
-               "//tools/cc_target_os:platform_macos": CRASHPAD_SNAPSHOT_MACOS_HEADERS +
-                                                      CRASHPAD_SNAPSHOT_POSIX_HEADERS,
-               "//tools/cc_target_os:platform_ios": CRASHPAD_SNAPSHOT_IOS_HEADERS +
-                                                    CRASHPAD_SNAPSHOT_POSIX_HEADERS,
-               "//tools/cc_target_os:windows": CRASHPAD_SNAPSHOT_WINDOWS_HEADERS,
-               "//conditions:default": CRASHPAD_SNAPSHOT_LINUX_HEADERS +
+               "@platforms//os:osx": CRASHPAD_SNAPSHOT_MACOS_HEADERS +
+                                     CRASHPAD_SNAPSHOT_POSIX_HEADERS,
+               "//build/bazel/platforms/os:fuchsia": CRASHPAD_SNAPSHOT_FUCHSIA_HEADERS +
+                                                     CRASHPAD_SNAPSHOT_POSIX_HEADERS,
+               "@platforms//os:linux": CRASHPAD_SNAPSHOT_LINUX_HEADERS +
                                        CRASHPAD_SNAPSHOT_POSIX_HEADERS,
            }),
     copts = CRASHPAD_COMMON_COPTS,
     features = ["-use_header_modules"],
-    linkopts = select({
-        "//tools/cc_target_os:platform_macos": [],
-        "//tools/cc_target_os:windows": [
-            "powrprof.lib",
-        ],
-        "//conditions:default": [],
-    }),
     textual_hdrs = CRASHPAD_SNAPSHOT_TEXTUAL_HEADERS + select({
-        "//tools/cc_target_os:platform_macos": CRASHPAD_SNAPSHOT_MACOS_TEXTUAL_HEADERS,
-        "//tools/cc_target_os:windows": [],
-        "//conditions:default": CRASHPAD_SNAPSHOT_LINUX_TEXTUAL_HEADERS,
+        "@platforms//os:osx": CRASHPAD_SNAPSHOT_MACOS_TEXTUAL_HEADERS,
+        "@platforms//os:linux": CRASHPAD_SNAPSHOT_LINUX_TEXTUAL_HEADERS,
+        "//conditions:default": [],
     }),
     visibility = [
         "//third_party/crashpad:__subpackages__",
@@ -295,17 +259,19 @@ cc_library(
     deps = [
         ":context",
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/client:common",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/minidump:extensions_header",
-        "//third_party/crashpad/crashpad/minidump:format",
-        "//third_party/crashpad/crashpad/util",
-        "//third_party/mini_chromium:base",
+        "//third_party/crashpad/client:common",
+        "//third_party/crashpad/compat",
+        "//third_party/crashpad/minidump:extensions_header",
+        "//third_party/crashpad/minidump:format",
+        "//third_party/crashpad/util",
+        "@mini_chromium//:base",
     ] + select({
-        "//tools/cc_target_os:apple": [
-            "//third_party/crashpad/crashpad/util:util_mac",
-            "//third_party/mini_chromium:base_mac",
-        ],
+        # TODO(jayzhuang): Mac targets TBA.
+        # "@platforms//os:osx": [
+        #     "//third_party/crashpad/crashpad/util:util_mac",
+        #     "@mini_chromium//:base_mac",
+        # ],
+        "//build/bazel/platforms/os:fuchsia": ["@fuchsia_sdk//pkg/zx"],
         "//conditions:default": [],
     }),
 )
@@ -323,8 +289,8 @@ cc_library(
     copts = CRASHPAD_COMMON_COPTS,
     features = ["-use_header_modules"],
     deps = [
-        "//third_party/crashpad/crashpad/util",
-        "//third_party/mini_chromium:base",
+        "//third_party/crashpad/util",
+        "@mini_chromium//:base",
     ],
 )
 
@@ -355,64 +321,16 @@ cc_library(
     deps = [
         ":snapshot",
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/util",
-        "//third_party/mini_chromium:base",
-    ],
-)
-
-objc_library(
-    name = "OpenCL",
-    tags = ["maconly"],
-    visibility = ["//visibility:private"],
-    deps = ["//third_party/apple_frameworks:OpenCL"],
-)
-
-apple_resource_group(
-    name = "snapshot_ios_test_resource",
-    structured_resources = glob(["crashpad_test_data/snapshot/ios/testdata/**"]),
-    visibility = ["//visibility:private"],
-)
-
-objc_library(
-    name = "snapshot_ios_test_lib",
-    testonly = 1,
-    srcs = CRASHPAD_TEST_SOURCES + [
-        "ios/process_snapshot_ios_intermediate_dump_test.cc",
-        "mac/cpu_context_mac_test.cc",
-    ],
-    copts = CRASHPAD_COMMON_COPTS,
-    data = [":snapshot_ios_test_resource"],
-    features = ["-layering_check"],
-    tags = ["iosonly"],
-    deps = [
-        ":snapshot",
-        ":test_support",
-        "//testing/base/public:gunit_no_google3",
-        "//third_party/apple_frameworks:XCTest",
-        "//third_party/crashpad/crashpad/minidump",
-        "//third_party/crashpad/crashpad/test",
-        "//third_party/mini_chromium:base",
-        "//third_party/mini_chromium:testing",
-    ],
-    alwayslink = 1,
-)
-
-ios_unit_test(
-    name = "snapshot_ios_test",
-    minimum_os_version = "13.0",
-    runner = "//testing/utp/ios:IOS_LATEST",
-    tags = ["iosonly"],
-    deps = [
-        ":snapshot_ios_test_lib",
-        "//third_party/objective_c/google_toolbox_for_mac:GTM_GoogleTestRunner_GTM_USING_XCTEST",
+        "//third_party/crashpad/compat",
+        "//third_party/crashpad/util",
+        "@mini_chromium//:base",
     ],
 )
 
 cc_test(
     name = "snapshot_test",
     srcs = CRASHPAD_TEST_SOURCES + select({
-        "//tools/cc_target_os:platform_macos": [
+        "//build/bazel/platforms/os:mac": [
             "crashpad_info_client_options_test.cc",
             "mac/cpu_context_mac_test.cc",
             "mac/mach_o_image_annotations_reader_test.cc",
@@ -422,19 +340,6 @@ cc_test(
             "mac/process_types_test.cc",
             "mac/system_snapshot_mac_test.cc",
             "posix/timezone_test.cc",
-        ],
-        "//tools/cc_target_os:platform_ios": [],
-        "//tools/cc_target_os:windows": [
-            "crashpad_info_client_options_test.cc",
-            "crashpad_types/crashpad_info_reader_test.cc",
-            "win/cpu_context_win_test.cc",
-            "win/exception_snapshot_win_test.cc",
-            "win/extra_memory_ranges_test.cc",
-            "win/module_snapshot_win_test.cc",
-            "win/pe_image_reader_test.cc",
-            "win/process_reader_win_test.cc",
-            "win/process_snapshot_win_test.cc",
-            "win/system_snapshot_win_test.cc",
         ],
         "//conditions:default": [
             "crashpad_types/crashpad_info_reader_test.cc",
@@ -460,17 +365,9 @@ cc_test(
         ":crashpad_snapshot_test_module_large",
         ":crashpad_snapshot_test_module_small",
     ] + select({
-        "//tools/cc_target_os:platform_macos": [
+        "//build/bazel/platforms/os:mac": [
             ":crashpad_snapshot_test_module_crashy_initializer.so",
             ":crashpad_snapshot_test_no_op",
-        ],
-        "//tools/cc_target_os:windows": [
-            ":crashpad_snapshot_test_annotations",
-            ":crashpad_snapshot_test_crashing_child",
-            ":crashpad_snapshot_test_dump_without_crashing",
-            ":crashpad_snapshot_test_extra_memory_ranges",
-            ":crashpad_snapshot_test_image_reader",
-            ":crashpad_snapshot_test_image_reader_module.dll",
         ],
         "//conditions:default": [
             ":crashpad_snapshot_test_both_dt_hash_styles.so",
@@ -478,8 +375,7 @@ cc_test(
     }),
     features = ["-use_header_modules"],
     linkopts = select({
-        "//tools/cc_target_os:platform_macos": [],
-        "//tools/cc_target_os:windows": [],
+        "//build/bazel/platforms/os:mac": [],
         "//conditions:default": [
             "-ldl",
             "-Wl,--dynamic-list",
@@ -490,27 +386,20 @@ cc_test(
         ":context",
         ":snapshot",
         ":test_support",
-        "//testing/base/public:gunit_no_google3",
+        "@com_google_googletest//:gtest_main",
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/client:common",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/test",
-        "//third_party/crashpad/crashpad/test:googlemock_main",
-        "//third_party/crashpad/crashpad/minidump:format",
-        "//third_party/crashpad/crashpad/util",
-        "//third_party/mini_chromium:base",
+        "//third_party/crashpad/client:common",
+        "//third_party/crashpad/compat",
+        "//third_party/crashpad/test",
+        "//third_party/crashpad/test:googlemock_main",
+        "//third_party/crashpad/minidump:format",
+        "//third_party/crashpad/util",
+        "@mini_chromium//:base",
     ] + select({
-        "//tools/cc_target_os:platform_macos": [
+        "//build/bazel/platforms/os:mac": [
             ":OpenCL",
-            "//third_party/crashpad/crashpad/util:util_mac",
-            "//third_party/mini_chromium:base_mac",
-        ],
-        "//tools/cc_target_os:platform_ios": [
-            "//third_party/crashpad/crashpad/minidump",
-        ],
-        "//tools/cc_target_os:windows": [
-            "//third_party/crashpad/crashpad/util:exception_handler_server",
-            "//third_party/crashpad/crashpad/client",
+            "//third_party/crashpad/util:util_mac",
+            "@mini_chromium//:base_mac",
         ],
         "//conditions:default": [
             ":elf/test_exported_symbols.sym.lds",
@@ -521,7 +410,6 @@ cc_test(
 alias(
     name = "crashpad_snapshot_test_module",
     actual = select({
-        "//tools/cc_target_os:windows": ":crashpad_snapshot_test_module.dll",
         "//conditions:default": ":crashpad_snapshot_test_module.so",
     }),
 )
@@ -538,8 +426,8 @@ cc_binary(
     tags = ["posixonly"],
     deps = [
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/client",
-        "//third_party/mini_chromium:base",
+        "//third_party/crashpad/client",
+        "@mini_chromium//:base",
     ],
 )
 
@@ -556,16 +444,15 @@ cc_binary(
     tags = ["windowsonly"],
     deps = [
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/client",
-        "//third_party/mini_chromium:base",
+        "//third_party/crashpad/client",
+        "@mini_chromium//:base",
     ],
 )
 
 CRASHPAD_SNAPSHOT_TEST_MODULE_SOURCES = [
     "crashpad_info_size_test_module.cc",
 ] + select({
-    "//tools/cc_target_os:platform_macos": [],
-    "//tools/cc_target_os:windows": [],
+    "//build/bazel/platforms/os:mac": [],
     "//conditions:default": [
         "crashpad_info_size_test_note.S",
     ],
@@ -574,7 +461,6 @@ CRASHPAD_SNAPSHOT_TEST_MODULE_SOURCES = [
 alias(
     name = "crashpad_snapshot_test_module_large",
     actual = select({
-        "//tools/cc_target_os:windows": ":crashpad_snapshot_test_module_large.dll",
         "//conditions:default": ":crashpad_snapshot_test_module_large.so",
     }),
 )
@@ -589,13 +475,12 @@ cc_binary(
     linkshared = True,
     tags = ["posixonly"],
     deps = [
-        "//third_party/mini_chromium:base",
+        "@mini_chromium//:base",
     ] + select({
-        "//tools/cc_target_os:platform_macos": [],
-        "//tools/cc_target_os:windows": [],
+        "//build/bazel/platforms/os:mac": [],
         "//conditions:default": [
             "//third_party/crashpad:internal",
-            "//third_party/crashpad/crashpad/util",
+            "//third_party/crashpad/util",
         ],
     }),
 )
@@ -611,14 +496,13 @@ cc_binary(
     linkshared = True,
     tags = ["windowsonly"],
     deps = [
-        "//third_party/mini_chromium:base",
+        "@mini_chromium//:base",
     ],
 )
 
 alias(
     name = "crashpad_snapshot_test_module_small",
     actual = select({
-        "//tools/cc_target_os:windows": ":crashpad_snapshot_test_module_small.dll",
         "//conditions:default": ":crashpad_snapshot_test_module_small.so",
     }),
 )
@@ -633,13 +517,12 @@ cc_binary(
     linkshared = True,
     tags = ["posixonly"],
     deps = [
-        "//third_party/mini_chromium:base",
+        "@mini_chromium//:base",
     ] + select({
-        "//tools/cc_target_os:platform_macos": [],
-        "//tools/cc_target_os:windows": [],
+        "//build/bazel/platforms/os:mac": [],
         "//conditions:default": [
             "//third_party/crashpad:internal",
-            "//third_party/crashpad/crashpad/util",
+            "//third_party/crashpad/util",
         ],
     }),
 )
@@ -655,7 +538,7 @@ cc_binary(
     linkshared = True,
     tags = ["windowsonly"],
     deps = [
-        "//third_party/mini_chromium:base",
+        "@mini_chromium//:base",
     ],
 )
 
@@ -694,9 +577,9 @@ cc_binary(
     tags = ["windowsonly"],
     deps = [
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/client",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/mini_chromium:base",
+        "//third_party/crashpad/client",
+        "//third_party/crashpad/compat",
+        "@mini_chromium//:base",
     ],
 )
 
@@ -708,10 +591,10 @@ cc_binary(
     tags = ["windowsonly"],
     deps = [
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/client",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/util",
-        "//third_party/mini_chromium:base",
+        "//third_party/crashpad/client",
+        "//third_party/crashpad/compat",
+        "//third_party/crashpad/util",
+        "@mini_chromium//:base",
     ],
 )
 
@@ -723,10 +606,10 @@ cc_binary(
     tags = ["windowsonly"],
     deps = [
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/client",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/util",
-        "//third_party/mini_chromium:base",
+        "//third_party/crashpad/client",
+        "//third_party/crashpad/compat",
+        "//third_party/crashpad/util",
+        "@mini_chromium//:base",
     ],
 )
 
@@ -738,9 +621,9 @@ cc_binary(
     tags = ["windowsonly"],
     deps = [
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/client",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/mini_chromium:base",
+        "//third_party/crashpad/client",
+        "//third_party/crashpad/compat",
+        "@mini_chromium//:base",
     ],
 )
 
@@ -752,10 +635,10 @@ cc_binary(
     tags = ["windowsonly"],
     deps = [
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/client",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/util",
-        "//third_party/mini_chromium:base",
+        "//third_party/crashpad/client",
+        "//third_party/crashpad/compat",
+        "//third_party/crashpad/util",
+        "@mini_chromium//:base",
     ],
 )
 
@@ -769,7 +652,7 @@ cc_binary(
     tags = ["windowsonly"],
     deps = [
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/client",
-        "//third_party/mini_chromium:base",
+        "//third_party/crashpad/client",
+        "@mini_chromium//:base",
     ],
 )
