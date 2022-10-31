@@ -13,11 +13,10 @@
 # limitations under the License.
 
 load(
-    "//third_party/crashpad/crashpad/compat:includes.bzl",
+    "//third_party/crashpad/compat:includes.bzl",
     "CRASHPAD_COMPAT_INCLUDES_COPTS",
 )
 load("//third_party/crashpad:minimum_os.bzl", "MACOS_MINIMUM_OS")
-load("//tools/build_defs/apple:macos.bzl", "macos_command_line_application")
 
 licenses(["notice"])
 
@@ -51,9 +50,9 @@ cc_binary(
     deps = [
         ":tool_support",
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/client",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/util",
+        "//third_party/crashpad/client",
+        "//third_party/crashpad/compat",
+        "//third_party/crashpad/util",
         "//third_party/mini_chromium:base",
     ],
 )
@@ -68,13 +67,13 @@ cc_binary(
     deps = [
         ":tool_support",
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/util",
+        "//third_party/crashpad/compat",
+        "//third_party/crashpad/util",
         "//third_party/mini_chromium:base",
     ] + select({
-        "//tools/cc_target_os:platform_macos": [
-            "//third_party/crashpad/crashpad/util:util_mac",
-        ],
+        # "//tools/cc_target_os:platform_macos": [
+        #     "//third_party/crashpad/util:util_mac",
+        # ],
         "//conditions:default": [],
     }),
 )
@@ -85,12 +84,12 @@ cc_binary(
     deps = [
         ":tool_support",
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/util",
+        "//third_party/crashpad/util",
         "//third_party/mini_chromium:base",
     ] + select({
-        "//tools/cc_target_os:platform_macos": [
-            "//third_party/crashpad/crashpad/util:util_mac",
-        ],
+        # "//tools/cc_target_os:platform_macos": [
+        #     "//third_party/crashpad/util:util_mac",
+        # ],
         "//conditions:default": [],
     }),
 )
@@ -99,7 +98,7 @@ cc_library(
     name = "generate_dump_lib",
     srcs = select({
         # MSVC fails to link the final cc_binary unless the main function is provided there.
-        ":msvc": [],
+        # ":msvc": [],
         "//conditions:default": ["generate_dump.cc"],
     }),
     copts = CRASHPAD_COMPAT_INCLUDES_COPTS,
@@ -107,38 +106,25 @@ cc_library(
     deps = [
         ":tool_support",
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/minidump",
-        "//third_party/crashpad/crashpad/snapshot",
-        "//third_party/crashpad/crashpad/util",
+        "//third_party/crashpad/compat",
+        "//third_party/crashpad/minidump",
+        "//third_party/crashpad/snapshot",
+        "//third_party/crashpad/util",
         "//third_party/mini_chromium:base",
     ] + select({
-        "//tools/cc_target_os:platform_macos": [
-            "//third_party/crashpad/crashpad/util:util_mac",
-            "//third_party/mini_chromium:base_mac",
-        ],
+        # "//tools/cc_target_os:platform_macos": [
+        #     "//third_party/crashpad/util:util_mac",
+        #     "//third_party/mini_chromium:base_mac",
+        # ],
         "//conditions:default": [],
     }),
-)
-
-macos_command_line_application(
-    name = "generate_dump_mac",
-    bundle_id = "generate_dump",
-    infoplists = [
-        "mac/sectaskaccess_info.plist",
-    ],
-    minimum_os_version = MACOS_MINIMUM_OS,
-    tags = ["maconly"],
-    deps = [
-        ":generate_dump_lib",
-    ],
 )
 
 cc_binary(
     name = "generate_dump_generic",
     srcs = select({
         # MSVC fails to link this cc_binary unless the main function is provided here.
-        ":msvc": ["generate_dump.cc"],
+        # ":msvc": ["generate_dump.cc"],
         "//conditions:default": [],
     }),
     deps = [
@@ -149,108 +135,10 @@ cc_binary(
 genrule(
     name = "generate_dump_tool",
     srcs = select({
-        "//tools/cc_target_os:platform_macos": [":generate_dump_mac"],
+        # "//tools/cc_target_os:platform_macos": [":generate_dump_mac"],
         "//conditions:default": [":generate_dump_generic"],
     }),
     outs = ["generate_dump"],
     cmd = "cp $$(echo $(SRCS) | sed 's+\\s*[^ ]*\\.dSYM[^ ]*\\s*++g') $@",
     output_to_bindir = True,
-)
-
-objc_library(
-    name = "run_with_crashpad_lib",
-    srcs = [
-        "run_with_crashpad.cc",
-    ],
-    tags = ["maconly"],
-    deps = [
-        ":tool_support",
-        "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/client",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/util",
-        "//third_party/mini_chromium:base",
-        "//third_party/mini_chromium:base_mac",
-    ],
-)
-
-macos_command_line_application(
-    name = "run_with_crashpad",
-    minimum_os_version = MACOS_MINIMUM_OS,
-    tags = ["maconly"],
-    deps = [":run_with_crashpad_lib"],
-)
-
-objc_library(
-    name = "catch_exception_tool_lib",
-    srcs = [
-        "mac/catch_exception_tool.cc",
-    ],
-    tags = ["maconly"],
-    deps = [
-        ":tool_support",
-        "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/util",
-        "//third_party/crashpad/crashpad/util:util_mac",
-        "//third_party/mini_chromium:base",
-        "//third_party/mini_chromium:base_mac",
-    ],
-)
-
-macos_command_line_application(
-    name = "catch_exception_tool",
-    minimum_os_version = MACOS_MINIMUM_OS,
-    tags = ["maconly"],
-    deps = [":catch_exception_tool_lib"],
-)
-
-objc_library(
-    name = "exception_port_tool_lib",
-    srcs = [
-        "mac/exception_port_tool.cc",
-    ],
-    tags = ["maconly"],
-    deps = [
-        ":tool_support",
-        "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/util",
-        "//third_party/crashpad/crashpad/util:util_mac",
-        "//third_party/mini_chromium:base",
-        "//third_party/mini_chromium:base_mac",
-    ],
-)
-
-macos_command_line_application(
-    name = "exception_port_tool",
-    infoplists = ["mac/sectaskaccess_info.plist"],
-    minimum_os_version = MACOS_MINIMUM_OS,
-    tags = ["maconly"],
-    deps = [":exception_port_tool_lib"],
-)
-
-objc_library(
-    name = "on_demand_service_tool_lib",
-    non_arc_srcs = [
-        "mac/on_demand_service_tool.mm",
-    ],
-    tags = ["maconly"],
-    deps = [
-        ":tool_support",
-        "//third_party/apple_frameworks:CoreFoundation",
-        "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/util",
-        "//third_party/crashpad/crashpad/util:util_mac",
-        "//third_party/mini_chromium:base",
-        "//third_party/mini_chromium:base_mac",
-    ],
-)
-
-macos_command_line_application(
-    name = "on_demand_service_tool",
-    minimum_os_version = MACOS_MINIMUM_OS,
-    tags = ["maconly"],
-    deps = [":on_demand_service_tool_lib"],
 )

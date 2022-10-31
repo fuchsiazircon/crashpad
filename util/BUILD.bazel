@@ -12,13 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-load("//tools/build_defs/testing:bzl_library.bzl", "bzl_library")
 load("//third_party/crashpad:copts.bzl", "CRASHPAD_COMMON_COPTS")
 load("//third_party/crashpad:minimum_os.bzl", "MACOS_MINIMUM_OS")
-load("//third_party/crashpad/crashpad/util:mig.bzl", "mig")
-load("//third_party/lexan:masm.bzl", "masm_assemble")
-load("//tools/build_defs/apple:macos.bzl", "macos_unit_test")
-load("//tools/build_defs/apple:ios.bzl", "ios_unit_test")
 
 licenses(["notice"])
 
@@ -27,26 +22,6 @@ package(
         "//third_party/crashpad:__subpackages__",
         "//third_party/crashpad:clients",
     ],
-)
-
-config_setting(
-    name = "windows_x86",
-    flag_values = {
-        "//tools/cpp:cc_target_os": "windows",
-    },
-    values = {
-        "cpu": "win_x86",
-    },
-)
-
-config_setting(
-    name = "windows_x64",
-    flag_values = {
-        "//tools/cpp:cc_target_os": "windows",
-    },
-    values = {
-        "cpu": "win_x64",
-    },
 )
 
 CRASHPAD_UTIL_SOURCES = [
@@ -315,113 +290,13 @@ CRASHPAD_UTIL_WINDOWS_HEADERS = [
     "win/traits.h",
 ]
 
-py_binary(
-    name = "mig_fix",
-    srcs = [
-        "mach/mig_fix.py",
-    ],
-    main = "mach/mig_fix.py",
-    python_version = "PY3",
-)
-
-mig(
-    name = "mig_generated_files",
-    srcs = select({
-        "//tools/cc_target_os:platform_ios": [
-            "//third_party/crashpad/crashpad/external_libraries/xnu:osfmk/mach/exc.defs",
-            "//third_party/crashpad/crashpad/external_libraries/xnu:osfmk/mach/mach_exc.defs",
-        ],
-        "//tools/cc_target_os:platform_macos": [
-            "mach/child_port.defs",
-        ],
-        "//conditions:default": [],
-    }),
-    compatible_with = ["//buildenv/target:non_prod"],
-    include_dirs = select({
-        "//tools/cc_target_os:platform_ios": [
-            "$(location //third_party/crashpad/crashpad/compat:src_location)/mac",
-            "$(location //third_party/crashpad/crashpad/compat:src_location)/ios",
-            "$(location //third_party/crashpad/crashpad/external_libraries/xnu:src_location)/osfmk",
-        ],
-        "//conditions:default": [],
-    }),
-    included_srcs = select({
-        "//tools/cc_target_os:platform_ios": [
-            "//third_party/crashpad/crashpad/external_libraries/xnu:osfmk/mach/mach_types.defs",
-            "//third_party/crashpad/crashpad/external_libraries/xnu:osfmk/mach/machine/machine_types.defs",
-            "//third_party/crashpad/crashpad/external_libraries/xnu:osfmk/mach/std_types.defs",
-        ],
-        "//conditions:default": [],
-    }),
-    output_dir = "mach",
-    sdk_srcs = select({
-        "//tools/cc_target_os:platform_macos": [
-            "usr/include/mach/exc.defs",
-            "usr/include/mach/mach_exc.defs",
-            "usr/include/mach/notify.defs",
-        ],
-        "//conditions:default": [],
-    }),
-    tags = ["maconly"],
-    deps = [
-        "//third_party/crashpad/crashpad/compat:src_location",
-        "//third_party/crashpad/crashpad/external_libraries/xnu:src_location",
-    ],
-)
-
-filegroup(
-    name = "mig_generated_sources",
-    srcs = [":mig_generated_files"],
-    compatible_with = ["//buildenv/target:non_prod"],
-    output_group = "src_files",
-    tags = ["maconly"],
-)
-
-filegroup(
-    name = "mig_generated_headers",
-    srcs = [":mig_generated_files"],
-    compatible_with = ["//buildenv/target:non_prod"],
-    output_group = "hdr_files",
-    tags = ["maconly"],
-)
-
-objc_library(
-    name = "mach_interfaces",
-    srcs = [":mig_generated_sources"],
-    hdrs = [
-        "mach/child_port_types.h",
-        ":mig_generated_headers",
-    ],
-    aspect_hints = [
-        # This target's headers are internal to Crashpad and never imported by Swift.
-        "//tools/build_defs/swift:no_module",
-    ],
-    compatible_with = ["//buildenv/target:non_prod"],
-    tags = ["maconly"],
-    deps = ["//third_party/crashpad:internal"],
-)
-
 # This exists as a separate target from util so that compat may depend on it
 # without cycles.
 cc_library(
     name = "no_cfi_icall",
     hdrs = ["misc/no_cfi_icall.h"],
-    compatible_with = ["//buildenv/target:non_prod"],
     features = ["-use_header_modules"],
     deps = ["//third_party/mini_chromium:base"],
-)
-
-masm_assemble(
-    name = "windows_asm",
-    srcs = [
-        "misc/capture_context_win.asm",
-        "win/safe_terminate_process.asm",
-    ],
-    asmopts = select({
-        ":windows_x86": ["/safeseh"],
-        "//conditions:default": [],
-    }),
-    tags = ["windowsonly"],
 )
 
 # Used by crashpad_wer_handler to avoid linking all of :util.
@@ -443,38 +318,37 @@ cc_library(
     name = "util",
     srcs = CRASHPAD_UTIL_SOURCES +
            select({
-               "//tools/cc_target_os:apple": CRASHPAD_UTIL_POSIX_SOURCES,
-               "//tools/cc_target_os:windows": CRASHPAD_UTIL_WINDOWS_SOURCES,
+               # "//tools/cc_target_os:apple": CRASHPAD_UTIL_POSIX_SOURCES,
+               # "//tools/cc_target_os:windows": CRASHPAD_UTIL_WINDOWS_SOURCES,
                "//conditions:default": CRASHPAD_UTIL_LINUX_SOURCES +
                                        CRASHPAD_UTIL_POSIX_SOURCES,
            }),
     hdrs = CRASHPAD_UTIL_HEADERS +
            select({
-               "//tools/cc_target_os:apple": CRASHPAD_UTIL_POSIX_HEADERS +
-                                             CRASHPAD_UTIL_MACOS_HEADERS,
-               "//tools/cc_target_os:windows": CRASHPAD_UTIL_WINDOWS_HEADERS,
+               # "//tools/cc_target_os:apple": CRASHPAD_UTIL_POSIX_HEADERS +
+               #                               CRASHPAD_UTIL_MACOS_HEADERS,
+               # "//tools/cc_target_os:windows": CRASHPAD_UTIL_WINDOWS_HEADERS,
                "//conditions:default": CRASHPAD_UTIL_LINUX_HEADERS +
                                        CRASHPAD_UTIL_POSIX_HEADERS,
            }),
-    compatible_with = ["//buildenv/target:non_prod"],
     copts = CRASHPAD_COMMON_COPTS + [
         "-DZLIB_CONST",
         "-Wno-vla",
     ],
     features = ["-use_header_modules"],
     linkopts = select({
-        "//tools/cc_target_os:android": [],
-        "//tools/cc_target_os:apple": [
-            "-lbsm",
-        ],
-        "//tools/cc_target_os:windows": [
-            "user32.lib",
-            "winhttp.lib",
+        # "//tools/cc_target_os:android": [],
+        # "//tools/cc_target_os:apple": [
+        #     "-lbsm",
+        # ],
+        # "//tools/cc_target_os:windows": [
+        #     "user32.lib",
+        #     "winhttp.lib",
 
-            # TODO(jperaza): version.lib is needed for Windows 7 compatibility.
-            # mincore.lib may be linked against instead when targeting Windows 8+.
-            "version.lib",
-        ],
+        #     # TODO(jperaza): version.lib is needed for Windows 7 compatibility.
+        #     # mincore.lib may be linked against instead when targeting Windows 8+.
+        #     "version.lib",
+        # ],
         "//conditions:default": [
             # There is an intentional reference cycle between thread_posix.cc
             # and client/pthread_create_linux.cc, which provides an interposer
@@ -485,170 +359,46 @@ cc_library(
     deps = [
         ":no_cfi_icall",
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/external_libraries/zlib",
+        "//third_party/crashpad/compat",
+        "//third_party/crashpad/third_party/zlib",
         "//third_party/mini_chromium:base",
     ] + select({
-        "//tools/cc_target_os:apple": [
-            "//third_party/mini_chromium:base_mac",
-        ],
-        "//tools/cc_target_os:windows": [
-            ":windows_asm",
-        ],
+        # "//tools/cc_target_os:apple": [
+        #     "//third_party/mini_chromium:base_mac",
+        # ],
+        # "//tools/cc_target_os:windows": [
+        #     ":windows_asm",
+        # ],
         "//conditions:default": [
-            "//third_party/crashpad/crashpad/external_libraries/lss",
+            "//third_party/crashpad/third_party/lss",
         ],
     }),
-)
-
-objc_library(
-    name = "util_mac",
-    srcs = [
-        "mac/xattr.cc",
-        "mach/composite_mach_message_server.cc",
-        "mach/exc_client_variants.cc",
-        "mach/exc_server_variants.cc",
-        "mach/exception_behaviors.cc",
-        "mach/exception_ports.cc",
-        "mach/mach_extensions.cc",
-        "mach/mach_message.cc",
-        "mach/mach_message_server.cc",
-        "mach/symbolic_constants_mach.cc",
-        "misc/capture_context_mac.S",
-        "misc/clock_mac.cc",
-        "misc/paths_mac.cc",
-        "synchronization/semaphore_mac.cc",
-    ] + select({
-        "//tools/cc_target_os:platform_macos": [
-            "mac/mac_util.cc",
-            "mac/service_management.cc",
-            "mac/sysctl.cc",
-            "mach/bootstrap.cc",
-            "mach/child_port_handshake.cc",
-            "mach/child_port_server.cc",
-            "mach/exception_types.cc",
-            "mach/notify_server.cc",
-            "mach/scoped_task_suspend.cc",
-            "mach/task_for_pid.cc",
-            "posix/process_info_mac.cc",
-            "process/process_memory_mac.cc",
-        ],
-        "//tools/cc_target_os:platform_ios": [
-            "ios/ios_intermediate_dump_data.cc",
-            "ios/ios_intermediate_dump_interface.cc",
-            "ios/ios_intermediate_dump_list.cc",
-            "ios/ios_intermediate_dump_map.cc",
-            "ios/ios_intermediate_dump_object.cc",
-            "ios/ios_intermediate_dump_reader.cc",
-            "ios/ios_intermediate_dump_writer.cc",
-            "ios/ios_system_data_collector.mm",
-            "ios/raw_logging.cc",
-            "ios/scoped_background_task.mm",
-            "ios/scoped_vm_read.cc",
-        ],
-        "//conditions:default": [],
-    }),
-    hdrs = [
-        "mac/xattr.h",
-        "mach/composite_mach_message_server.h",
-        "mach/exc_client_variants.h",
-        "mach/exc_server_variants.h",
-        "mach/exception_behaviors.h",
-        "mach/exception_ports.h",
-        "mach/mach_extensions.h",
-        "mach/mach_message.h",
-        "mach/mach_message_server.h",
-        "mach/symbolic_constants_mach.h",
-        "stdlib/objc.h",
-    ] + select({
-        "//tools/cc_target_os:platform_macos": [
-            "mac/checked_mach_address_range.h",
-            "mac/launchd.h",
-            "mac/mac_util.h",
-            "mac/service_management.h",
-            "mac/sysctl.h",
-            "mach/bootstrap.h",
-            "mach/child_port_handshake.h",
-            "mach/child_port_server.h",
-            "mach/child_port_types.h",
-            "mach/exception_types.h",
-            "mach/notify_server.h",
-            "mach/scoped_task_suspend.h",
-            "mach/task_for_pid.h",
-            "process/process_memory_mac.h",
-        ],
-        "//tools/cc_target_os:platform_ios": [
-            "mac/mac_util.h",
-            "mach/bootstrap.h",
-            "mach/exception_types.h",
-            "ios/ios_intermediate_dump_data.h",
-            "ios/ios_intermediate_dump_format.h",
-            "ios/ios_intermediate_dump_interface.h",
-            "ios/ios_intermediate_dump_list.h",
-            "ios/ios_intermediate_dump_map.h",
-            "ios/ios_intermediate_dump_object.h",
-            "ios/ios_intermediate_dump_reader.h",
-            "ios/ios_intermediate_dump_writer.h",
-            "ios/ios_system_data_collector.h",
-            "ios/raw_logging.h",
-            "ios/scoped_background_task.h",
-            "ios/scoped_vm_read.h",
-        ],
-        "//conditions:default": [],
-    }),
-    aspect_hints = [
-        # This target's headers contain C++ and cannot be imported from Swift.
-        "//tools/build_defs/swift:no_module",
-    ],
-    compatible_with = ["//buildenv/target:non_prod"],
-    copts = CRASHPAD_COMMON_COPTS + ["-Wno-non-virtual-dtor"],
-    features = ["-layering_check"],
-    non_arc_srcs = select({
-        "//tools/cc_target_os:platform_macos": [
-            "mac/launchd.mm",
-            "net/http_transport_mac.mm",
-        ],
-        "//tools/cc_target_os:platform_ios": [
-            "net/http_transport_mac.mm",
-        ],
-        "//conditions:default": [],
-    }),
-    tags = ["maconly"],
-    deps = [
-        ":mach_interfaces",
-        ":util",
-        "//third_party/apple_frameworks:CoreFoundation",
-        "//third_party/apple_frameworks:Foundation",
-        "//third_party/apple_frameworks:IOKit",
-        "//third_party/crashpad:internal",
-        "//third_party/mini_chromium:base_mac",
-    ],
 )
 
 cc_library(
     name = "exception_handler_server",
     srcs = select({
-        "//tools/cc_target_os:windows": [
-            "win/exception_handler_server.cc",
-        ],
+        # "//tools/cc_target_os:windows": [
+        #     "win/exception_handler_server.cc",
+        # ],
         "//conditions:default": [],
     }),
     copts = CRASHPAD_COMMON_COPTS,
     linkopts = select({
-        "//tools/cc_target_os:windows": [
-            "user32.lib",
-            "winhttp.lib",
+        # "//tools/cc_target_os:windows": [
+        #     "user32.lib",
+        #     "winhttp.lib",
 
-            # TODO(jperaza): version.lib is needed for Windows 7 compatibility.
-            # mincore.lib may be linked against instead when targeting Windows 8+.
-            "version.lib",
-        ],
+        #     # TODO(jperaza): version.lib is needed for Windows 7 compatibility.
+        #     # mincore.lib may be linked against instead when targeting Windows 8+.
+        #     "version.lib",
+        # ],
         "//conditions:default": [],
     }),
     deps = [
         ":util",
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/minidump",
+        "//third_party/crashpad/minidump",
     ],
 )
 
@@ -788,10 +538,10 @@ cc_test(
     testonly = True,
     srcs = CRASHPAD_UTIL_TEST_SOURCES +
            select({
-               "//tools/cc_target_os:platform_macos": CRASHPAD_UTIL_TEST_POSIX_SOURCES + CRASHPAD_UTIL_TEST_APPLE_SOURCES +
-                                                      CRASHPAD_UTIL_TEST_MACOS_SOURCES,
-               "//tools/cc_target_os:platform_ios": [],
-               "//tools/cc_target_os:windows": CRASHPAD_UTIL_TEST_WINDOWS_SOURCES,
+               # "//tools/cc_target_os:platform_macos": CRASHPAD_UTIL_TEST_POSIX_SOURCES + CRASHPAD_UTIL_TEST_APPLE_SOURCES +
+               #                                        CRASHPAD_UTIL_TEST_MACOS_SOURCES,
+               # "//tools/cc_target_os:platform_ios": [],
+               # "//tools/cc_target_os:windows": CRASHPAD_UTIL_TEST_WINDOWS_SOURCES,
                "//conditions:default": CRASHPAD_UTIL_TEST_LINUX_SOURCES +
                                        CRASHPAD_UTIL_TEST_POSIX_SOURCES,
            }),
@@ -805,45 +555,45 @@ cc_test(
         "net/testdata/crashpad_util_test_cert.pem",
         "net/testdata/crashpad_util_test_key.pem",
     ] + select({
-        "//tools/cc_target_os:apple": [],
-        "//tools/cc_target_os:windows": [
-            # ":crashpad_util_test_loader_lock_test",
-            # ":crashpad_util_test_process_info_test_child",
-            # ":crashpad_util_test_safe_terminate_process_test_child",
-        ],
+        # "//tools/cc_target_os:apple": [],
+        # "//tools/cc_target_os:windows": [
+        #     # ":crashpad_util_test_loader_lock_test",
+        #     # ":crashpad_util_test_process_info_test_child",
+        #     # ":crashpad_util_test_safe_terminate_process_test_child",
+        # ],
         "//conditions:default": [],
     }),
     # TODO(mark): Add boringssl as an option; define CRASHPAD_USE_BORINGSSL.
     features = ["-use_header_modules"],
     linkopts = select({
-        "//tools/cc_target_os:apple": [],
-        "//tools/cc_target_os:windows": [
-            "rpcrt4.lib",
-            "dbghelp.lib",
-        ],
+        # "//tools/cc_target_os:apple": [],
+        # "//tools/cc_target_os:windows": [
+        #     "rpcrt4.lib",
+        #     "dbghelp.lib",
+        # ],
         "//conditions:default": [],
     }),
     deps = [
         ":no_cfi_icall",
         ":util",
-        "//testing/base/public:gunit_no_google3",
+        "@com_google_googletest//:gtest_main",
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/client",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/test",
-        "//third_party/crashpad/crashpad/test:googlemock_main",
-        "//third_party/crashpad/crashpad/external_libraries/zlib",
+        "//third_party/crashpad/client",
+        "//third_party/crashpad/compat",
+        "//third_party/crashpad/test",
+        "//third_party/crashpad/test:googlemock_main",
+        "//third_party/crashpad/third_party/zlib",
         "//third_party/mini_chromium:base",
     ] + select({
-        "//tools/cc_target_os:apple": [
-            ":util_mac",
-            "//third_party/mini_chromium:base_mac",
-        ],
-        "//tools/cc_target_os:windows": [
-            ":exception_handler_server",
-        ],
+        # "//tools/cc_target_os:apple": [
+        #     ":util_mac",
+        #     "//third_party/mini_chromium:base_mac",
+        # ],
+        # "//tools/cc_target_os:windows": [
+        #     ":exception_handler_server",
+        # ],
         "//conditions:default": [
-            "//third_party/crashpad/crashpad/external_libraries/lss",
+            # "//third_party/crashpad/third_party/lss",
         ],
     }),
 )
@@ -855,90 +605,20 @@ cc_binary(
         "net/http_transport_test_server.cc",
     ],
     linkopts = select({
-        "//tools/cc_target_os:apple": [],
-        "//tools/cc_target_os:windows": [
-            "ws2_32.lib",
-        ],
+        # "//tools/cc_target_os:apple": [],
+        # "//tools/cc_target_os:windows": [
+        #     "ws2_32.lib",
+        # ],
         "//conditions:default": [],
     }),
     deps = [
         ":util",
-        "//third_party/cpp_httplib",
+        # "//third_party/cpp_httplib",
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/external_libraries/zlib",
-        "//third_party/crashpad/crashpad/tools:tool_support",
+        "//third_party/crashpad/third_party/zlib",
+        "//third_party/crashpad/tools:tool_support",
         "//third_party/mini_chromium:base",
     ],
     # TODO(mark): Add boringssl as an option; define CRASHPAD_USE_BORINGSSL,
     # generate a test server key, and conditionally add appropriate deps.
-)
-
-objc_library(
-    name = "util_test_mac_lib",
-    testonly = True,
-    srcs = [
-        "mac/service_management_test.mm",
-        "mac/sysctl_test.cc",
-    ],
-    non_arc_srcs = [
-        "mac/launchd_test.mm",
-        "mac/mac_util_test.mm",
-    ],
-    tags = ["maconly"],
-    deps = [
-        ":util_mac",
-        "//testing/base/public:gunit_no_google3",
-        "//third_party/crashpad:internal",
-    ],
-    alwayslink = True,
-)
-
-macos_unit_test(
-    name = "util_test_mac",
-    testonly = True,
-    minimum_os_version = MACOS_MINIMUM_OS,
-    tags = ["maconly"],
-    deps = [
-        ":util_test_mac_lib",
-        "//third_party/objective_c/google_toolbox_for_mac:GTM_GoogleTestRunner_GTM_USING_XCTEST",
-    ],
-)
-
-objc_library(
-    name = "util_ios_test_lib",
-    testonly = 1,
-    srcs = [t for t in CRASHPAD_UTIL_TEST_SOURCES + CRASHPAD_UTIL_TEST_APPLE_SOURCES +
-                       CRASHPAD_UTIL_TEST_IOS_SOURCES if t not in CRASHPAD_UTIL_TEST_IOS_SOURCE_EXCLUSIONS],
-    copts = CRASHPAD_COMMON_COPTS + [
-        "-Wno-non-virtual-dtor",
-    ],
-    features = ["-layering_check"],
-    tags = ["iosonly"],
-    deps = [
-        ":util",
-        "//testing/base/public:gunit_no_google3",
-        "//third_party/apple_frameworks:XCTest",
-        "//third_party/crashpad/crashpad/test",
-        "//third_party/mini_chromium:base",
-        "//third_party/mini_chromium:testing",
-    ],
-    alwayslink = 1,
-)
-
-ios_unit_test(
-    name = "util_ios_test",
-    minimum_os_version = "13.0",
-    runner = "//testing/utp/ios:IOS_LATEST",
-    tags = ["iosonly"],
-    deps = [
-        ":util_ios_test_lib",
-        "//third_party/objective_c/google_toolbox_for_mac:GTM_GoogleTestRunner_GTM_USING_XCTEST",
-    ],
-)
-
-bzl_library(
-    name = "mig_bzl",
-    srcs = ["mig.bzl"],
-    parse_tests = False,
-    visibility = ["//visibility:private"],
 )
