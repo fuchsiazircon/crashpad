@@ -1,0 +1,23 @@
+# Description:
+#   zlib, a free, highly-portable, general-purpose lossless data-compression
+#   library. This BUILD file provides rules that applications can use to link
+#   with zlib.
+
+licenses(["notice"])
+
+package(
+    default_compatible_with = ["//buildenv/target:non_prod"],
+    default_visibility = ["//visibility:public"],
+)
+
+# Only supports crashpad-style external zlib.
+# TODO(epastor): Add conditions for embedded & system zlib support.
+
+cc_library(
+    name = "zlib",
+    hdrs = [
+        "zlib_crashpad.h",
+    ],
+    defines = ["CRASHPAD_ZLIB_SOURCE_EXTERNAL"],
+    deps = ["//third_party/zlib:zlibsystem"],
+)
