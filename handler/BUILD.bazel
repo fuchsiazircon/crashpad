@@ -1,0 +1,346 @@
+# Copyright 2018 The Crashpad Authors. All rights reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+load("//third_party/crashpad:copts.bzl", "CRASHPAD_COMMON_COPTS")
+load(
+    "//tools/build_defs/apple:macos.bzl",
+    "macos_build_test",
+    "macos_command_line_application",
+)
+load("//tools/build_defs/apple:ios.bzl", "ios_unit_test")
+
+licenses(["notice"])
+
+package(
+    default_visibility = [
+        "//third_party/crashpad:__subpackages__",
+        "//third_party/crashpad:clients",
+    ],
+)
+
+MACOS_MINIMUM_OS_VERSION = "10.13"
+
+CRASHPAD_TEST_SOURCES = [
+    "minidump_to_upload_parameters_test.cc",
+]
+
+cc_library(
+    name = "handler_lib",
+    srcs = [
+        "prune_crash_reports_thread.cc",
+        "prune_crash_reports_thread.h",
+        "user_stream_data_source.cc",
+        "user_stream_data_source.h",
+        "handler_main.cc",
+    ] + select({
+        "//tools/cc_target_os:platform_macos": [
+            "mac/file_limit_annotation.cc",
+            "mac/file_limit_annotation.h",
+            "mac/crash_report_exception_handler.cc",
+            "mac/crash_report_exception_handler.h",
+            "mac/exception_handler_server.cc",
+        ],
+        "//tools/cc_target_os:windows": [
+            "win/crash_report_exception_handler.cc",
+            "win/crash_report_exception_handler.h",
+        ],
+        "//conditions:default": [
+            "linux/capture_snapshot.cc",
+            "linux/capture_snapshot.h",
+            "linux/crash_report_exception_handler.cc",
+            "linux/crash_report_exception_handler.h",
+            "linux/exception_handler_server.cc",
+        ],
+    }) + select({
+        "//tools/cc_target_os:chromiumos": [
+            "linux/cros_crash_report_exception_handler.cc",
+            "linux/cros_crash_report_exception_handler.h",
+        ],
+        "//conditions:default": [],
+    }),
+    hdrs = [
+        "handler_main.h",
+    ] + select({
+        "//tools/cc_target_os:apple": [
+            "mac/exception_handler_server.h",
+        ],
+        "//tools/cc_target_os:windows": [],
+        "//conditions:default": [
+            "linux/exception_handler_server.h",
+        ],
+    }),
+    copts = CRASHPAD_COMMON_COPTS + [
+        "-Wno-non-virtual-dtor",
+    ],
+    features = ["-use_header_modules"],
+    deps = [
+        ":common",
+        "//third_party/crashpad:internal",
+        "//third_party/crashpad/crashpad/client",
+        "//third_party/crashpad/crashpad/compat",
+        "//third_party/crashpad/crashpad/minidump",
+        "//third_party/crashpad/crashpad/snapshot",
+        "//third_party/crashpad/crashpad/tools:tool_support",
+        "//third_party/crashpad/crashpad/util",
+        "//third_party/mini_chromium:base",
+    ] + select({
+        "//tools/cc_target_os:platform_macos": [
+            "//third_party/crashpad/crashpad/util:mach_interfaces",
+            "//third_party/crashpad/crashpad/util:util_mac",
+            "//third_party/mini_chromium:base_mac",
+        ],
+        "//tools/cc_target_os:platform_ios": [
+        ],
+        "//tools/cc_target_os:windows": [
+            "//third_party/crashpad/crashpad/util:exception_handler_server",
+        ],
+        "//conditions:default": [
+            "//third_party/libcap",
+        ],
+    }),
+)
+
+cc_library(
+    name = "common",
+    srcs = [
+        "crash_report_upload_thread.cc",
+        "minidump_to_upload_parameters.cc",
+    ] + select({
+        "//tools/cc_target_os:apple": [
+            "mac/file_limit_annotation.cc",
+        ],
+        "//conditions:default": [],
+    }),
+    hdrs = [
+        "crash_report_upload_thread.h",
+        "minidump_to_upload_parameters.h",
+    ] + select({
+        "//tools/cc_target_os:apple": [
+            "mac/file_limit_annotation.h",
+        ],
+        "//conditions:default": [],
+    }),
+    copts = CRASHPAD_COMMON_COPTS,
+    features = ["-use_header_modules"],
+    deps = [
+        "//third_party/crashpad/crashpad/client:common",
+        "//third_party/crashpad/crashpad/compat",
+        "//third_party/crashpad/crashpad/snapshot",
+        "//third_party/crashpad/crashpad/util",
+        "//third_party/mini_chromium:base",
+    ] + select({
+        "//tools/cc_target_os:platform_macos": [
+            "//third_party/mini_chromium:base_mac",
+            "//third_party/crashpad/crashpad/util:mach_interfaces",
+            "//third_party/crashpad/crashpad/util:util_mac",
+            "//third_party/crashpad/crashpad/util:exception_handler_server",
+        ],
+        "//tools/cc_target_os:platform_ios": [
+            "//third_party/crashpad/crashpad/util:util_mac",
+        ],
+        "//conditions:default": [
+        ],
+    }),
+)
+
+cc_library(
+    name = "handler_mac_lib",
+    srcs = ["main.cc"],
+    copts = CRASHPAD_COMMON_COPTS,
+    tags = ["maconly"],
+    deps = [
+        ":handler_lib",
+        "//third_party/crashpad:internal",
+        "//third_party/crashpad/crashpad/tools:tool_support",
+        "//third_party/mini_chromium:base",
+    ],
+)
+
+macos_command_line_application(
+    name = "handler_mac",
+    bundle_id = "crashpad_handler",
+    minimum_os_version = MACOS_MINIMUM_OS_VERSION,
+    tags = ["maconly"],
+    deps = [
+        ":handler_mac_lib",
+    ],
+)
+
+cc_binary(
+    name = "handler_generic",
+    srcs = ["main.cc"],
+    copts = CRASHPAD_COMMON_COPTS,
+    tags = ["linuxonly"],
+    deps = [
+        ":handler_lib",
+        "//third_party/crashpad:internal",
+        "//third_party/crashpad/crashpad/client:pthread_create",
+        "//third_party/crashpad/crashpad/tools:tool_support",
+        "//third_party/mini_chromium:base",
+    ],
+)
+
+genrule(
+    name = "handler_renamed",
+    srcs = select({
+        "//tools/cc_target_os:platform_macos": [":handler_mac"],
+        "//conditions:default": [":handler_generic"],
+    }),
+    outs = ["crashpad_handler"],
+    cmd = "cp $$(echo $(SRCS) | sed 's+\\s*[^ ]*\\.dSYM[^ ]*\\s*++g') $@",
+    output_to_bindir = True,
+    tags = ["posixonly"],
+)
+
+cc_binary(
+    name = "crashpad_handler.exe",
+    srcs = ["main.cc"],
+    copts = CRASHPAD_COMMON_COPTS,
+    linkopts = [
+        # This prevents opening a console window when crashpad_handler.exe runs.
+        "/SUBSYSTEM:WINDOWS",
+    ],
+    tags = ["windowsonly"],
+    deps = [
+        ":handler_lib",
+        "//third_party/crashpad/crashpad/tools:tool_support",
+        "//third_party/crashpad/crashpad/util:exception_handler_server",
+        "//third_party/mini_chromium:base",
+    ],
+)
+
+alias(
+    name = "handler",
+    actual = select({
+        "//tools/cc_target_os:windows": "crashpad_handler.exe",
+        "//conditions:default": "handler_renamed",
+    }),
+)
+
+cc_binary(
+    name = "crashpad_handler.com",
+    srcs = ["main.cc"],
+    linkopts = [
+        "/SUBSYSTEM:CONSOLE",
+    ],
+    tags = ["windowsonly"],
+    deps = [
+        ":handler_lib",
+        "//third_party/crashpad/crashpad/tools:tool_support",
+        "//third_party/crashpad/crashpad/util:exception_handler_server",
+        "//third_party/mini_chromium:base",
+    ],
+)
+
+objc_library(
+    name = "handler_ios_test_lib",
+    testonly = 1,
+    srcs = CRASHPAD_TEST_SOURCES,
+    features = ["-layering_check"],
+    tags = ["iosonly"],
+    deps = [
+        ":common",
+        "//testing/base/public:gunit_no_google3",
+        "//third_party/apple_frameworks:XCTest",
+        "//third_party/crashpad/crashpad/snapshot",
+        "//third_party/crashpad/crashpad/snapshot:test_support",
+        "//third_party/crashpad/crashpad/test",
+        "//third_party/mini_chromium:base",
+        "//third_party/mini_chromium:testing",
+    ],
+    alwayslink = 1,
+)
+
+ios_unit_test(
+    name = "handler_ios_test",
+    minimum_os_version = "13.0",
+    runner = "//testing/utp/ios:IOS_LATEST",
+    tags = ["iosonly"],
+    deps = [
+        ":handler_ios_test_lib",
+        "//third_party/objective_c/google_toolbox_for_mac:GTM_GoogleTestRunner_GTM_USING_XCTEST",
+    ],
+)
+
+cc_test(
+    name = "handler_test",
+    srcs = CRASHPAD_TEST_SOURCES + select({
+        "//tools/cc_target_os:platform_macos": [],
+        "//tools/cc_target_os:windows": [
+            "crashpad_handler_test.cc",
+        ],
+        "//conditions:default": [
+            "linux/exception_handler_server_test.cc",
+        ],
+    }),
+    copts = CRASHPAD_COMMON_COPTS + [
+        "-Wno-non-virtual-dtor",
+    ],
+    data = select({
+        "//tools/cc_target_os:platform_macos": [],
+        "//tools/cc_target_os:windows": [
+            ":crashpad_handler_test_extended_handler",
+            ":fake_handler_that_crashes_at_startup",
+        ],
+        "//conditions:default": [],
+    }),
+    features = ["-use_header_modules"],
+    deps = [
+        ":common",
+        ":handler_lib",
+        "//testing/base/public:gunit_no_google3",
+        "//third_party/crashpad:internal",
+        "//third_party/crashpad/crashpad/client",
+        "//third_party/crashpad/crashpad/compat",
+        "//third_party/crashpad/crashpad/minidump:test_support",
+        "//third_party/crashpad/crashpad/snapshot",
+        "//third_party/crashpad/crashpad/snapshot:test_support",
+        "//third_party/crashpad/crashpad/test",
+        "//third_party/crashpad/crashpad/test:googlemock_main",
+        "//third_party/crashpad/crashpad/util",
+        "//third_party/mini_chromium:base",
+    ],
+)
+
+cc_binary(
+    name = "crashpad_handler_test_extended_handler",
+    testonly = True,
+    srcs = [
+        "crashpad_handler_test_extended_handler.cc",
+    ],
+    copts = CRASHPAD_COMMON_COPTS,
+    features = ["-use_header_modules"],
+    deps = [
+        ":handler_lib",
+        "//third_party/crashpad:internal",
+        "//third_party/crashpad/crashpad/compat",
+        "//third_party/crashpad/crashpad/minidump:test_support",
+        "//third_party/crashpad/crashpad/tools:tool_support",
+        "//third_party/mini_chromium:base",
+    ],
+)
+
+cc_binary(
+    name = "fake_handler_that_crashes_at_startup",
+    testonly = True,
+    srcs = ["win/fake_handler_that_crashes_at_startup.cc"],
+    tags = ["windowsonly"],
+)
+
+macos_build_test(
+    name = "handler_mac_build_test",
+    minimum_os_version = MACOS_MINIMUM_OS_VERSION,
+    tags = ["maconly"],
+    targets = [":handler_mac_lib"],
+)
