@@ -5,10 +5,7 @@
 
 licenses(["notice"])
 
-package(
-    default_compatible_with = ["//buildenv/target:non_prod"],
-    default_visibility = ["//visibility:public"],
-)
+package(default_visibility = ["//visibility:public"])
 
 # Only supports crashpad-style external zlib.
 # TODO(epastor): Add conditions for embedded & system zlib support.

@@ -14,14 +14,11 @@
 
 licenses(["notice"])
 
-package(
-    default_compatible_with = ["//buildenv/target:non_prod"],
-    default_visibility = ["//visibility:public"],
-)
+package(default_visibility = ["//visibility:public"])
 
 cc_library(
     name = "lss",
     hdrs = ["lss.h"],
-    defines = ["CRASHPAD_LSS_SOURCE_EMBEDDED"],
-    deps = ["//third_party/lss"],
+    defines = ["CRASHPAD_LSS_SOURCE_FUCHSIA"],
+    deps = ["//third_party/linux-syscall-support"],
 )
