@@ -13,7 +13,6 @@
 # limitations under the License.
 
 load("//third_party/crashpad:copts.bzl", "CRASHPAD_COMMON_COPTS")
-load("//tools/build_defs/apple:ios.bzl", "ios_unit_test")
 
 licenses(["notice"])
 
@@ -54,8 +53,8 @@ cc_library(
     features = ["-use_header_modules"],
     deps = [
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/util",
+        "//third_party/crashpad/compat",
+        "//third_party/crashpad/util",
         "//third_party/mini_chromium:base",
     ],
 )
@@ -123,9 +122,9 @@ cc_library(
     deps = [
         ":format",
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/snapshot",
-        "//third_party/crashpad/crashpad/util",
+        "//third_party/crashpad/compat",
+        "//third_party/crashpad/snapshot",
+        "//third_party/crashpad/util",
         "//third_party/mini_chromium:base",
     ],
 )
@@ -143,9 +142,9 @@ cc_library(
     copts = CRASHPAD_COMMON_COPTS,
     features = ["-use_header_modules"],
     deps = [
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/snapshot:context",
-        "//third_party/crashpad/crashpad/util",
+        "//third_party/crashpad/compat",
+        "//third_party/crashpad/snapshot:context",
+        "//third_party/crashpad/util",
         "//third_party/mini_chromium:base",
     ],
 )
@@ -176,14 +175,14 @@ cc_library(
     copts = CRASHPAD_COMMON_COPTS,
     deps = [
         ":minidump",
-        "//testing/base/public:gunit_no_google3",
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/snapshot",
-        "//third_party/crashpad/crashpad/snapshot:test_support",
-        "//third_party/crashpad/crashpad/test",
-        "//third_party/crashpad/crashpad/util",
+        "//third_party/crashpad/compat",
+        "//third_party/crashpad/snapshot",
+        "//third_party/crashpad/snapshot:test_support",
+        "//third_party/crashpad/test",
+        "//third_party/crashpad/util",
         "//third_party/mini_chromium:base",
+        "@com_google_googletest//:gtest_main",
     ],
 )
 
@@ -198,50 +197,14 @@ cc_test(
     deps = [
         ":minidump",
         ":test_support",
-        "//testing/base/public:gunit_no_google3",
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/snapshot",
-        "//third_party/crashpad/crashpad/snapshot:test_support",
-        "//third_party/crashpad/crashpad/test",
-        "//third_party/crashpad/crashpad/test:googlemock_main",
-        "//third_party/crashpad/crashpad/util",
+        "//third_party/crashpad/compat",
+        "//third_party/crashpad/snapshot",
+        "//third_party/crashpad/snapshot:test_support",
+        "//third_party/crashpad/test",
+        "//third_party/crashpad/test:googlemock_main",
+        "//third_party/crashpad/util",
         "//third_party/mini_chromium:base",
-    ],
-)
-
-objc_library(
-    name = "minidump_ios_test_lib",
-    testonly = 1,
-    # Skipping minidump_string_writer_test.cc because thet test
-    # ConvertInvalidUTF8ToUTF16 causes the iOS test runner to fail.
-    srcs = CRASHPAD_TEST_SOURCES,
-    copts = CRASHPAD_COMMON_COPTS,
-    features = ["-layering_check"],
-    tags = ["iosonly"],
-    deps = [
-        ":minidump",
-        ":test_support",
-        "//testing/base/public:gunit_no_google3",
-        "//third_party/apple_frameworks:XCTest",
-        "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/snapshot",
-        "//third_party/crashpad/crashpad/snapshot:test_support",
-        "//third_party/crashpad/crashpad/test",
-        "//third_party/mini_chromium:base",
-        "//third_party/mini_chromium:testing",
-    ],
-    alwayslink = 1,
-)
-
-ios_unit_test(
-    name = "minidump_ios_test",
-    minimum_os_version = "13.0",
-    runner = "//testing/utp/ios:IOS_LATEST",
-    tags = ["iosonly"],
-    deps = [
-        ":minidump_ios_test_lib",
-        "//third_party/objective_c/google_toolbox_for_mac:GTM_GoogleTestRunner_GTM_USING_XCTEST",
+        "@com_google_googletest//:gtest_main",
     ],
 )
