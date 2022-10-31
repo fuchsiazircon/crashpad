@@ -22,7 +22,7 @@ cc_library(
     tags = ["windowsonly"],
     deps = [
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/util:util_registration_protocol",
+        "//third_party/crashpad/util:util_registration_protocol",
     ],
 )
 
@@ -56,8 +56,8 @@ cc_test(
     deps = [
         "//testing/base/public:gunit_no_google3",
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/client",
-        "//third_party/crashpad/crashpad/test",
-        "//third_party/crashpad/crashpad/test:googlemock_main",
+        "//third_party/crashpad/client",
+        "//third_party/crashpad/test",
+        "//third_party/crashpad/test:googlemock_main",
     ],
 )

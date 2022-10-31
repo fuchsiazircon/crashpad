@@ -12,8 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-load("//tools/build_defs/testing:bzl_library.bzl", "bzl_library")
-
 licenses(["notice"])
 
 package(
@@ -120,77 +118,68 @@ COMPAT_NONWIN_HEADERS = [
 filegroup(
     name = "src_location",
     srcs = ["."],
-    compatible_with = ["//buildenv/target:non_prod"],
     tags = ["maconly"],
 )
 
 cc_library(
     name = "compat",
     srcs = select({
-        "//tools/cc_target_os:platform_macos": COMPAT_APPLE_SOURCES + COMPAT_MAC_SOURCES +
-                                               COMPAT_NONWIN_SOURCES,
-        "//tools/cc_target_os:platform_ios": COMPAT_APPLE_SOURCES + COMPAT_IOS_SOURCES +
-                                             COMPAT_NONWIN_SOURCES,
-        "//tools/cc_target_os:android": COMPAT_ANDROID_SOURCES + COMPAT_LINUX_SOURCES +
-                                        COMPAT_NONMAC_SOURCES + COMPAT_NONWIN_SOURCES,
-        "//tools/cc_target_os:windows": COMPAT_WINDOWS_SOURCES + COMPAT_NONMAC_SOURCES,
+        # "//tools/cc_target_os:platform_macos": COMPAT_APPLE_SOURCES + COMPAT_MAC_SOURCES +
+        #                                        COMPAT_NONWIN_SOURCES,
+        # "//tools/cc_target_os:platform_ios": COMPAT_APPLE_SOURCES + COMPAT_IOS_SOURCES +
+        #                                      COMPAT_NONWIN_SOURCES,
+        # "//tools/cc_target_os:android": COMPAT_ANDROID_SOURCES + COMPAT_LINUX_SOURCES +
+        #                                 COMPAT_NONMAC_SOURCES + COMPAT_NONWIN_SOURCES,
+        # "//tools/cc_target_os:windows": COMPAT_WINDOWS_SOURCES + COMPAT_NONMAC_SOURCES,
         "//conditions:default": COMPAT_LINUX_SOURCES +
                                 COMPAT_NONMAC_SOURCES + COMPAT_NONWIN_SOURCES,
     }),
     hdrs = select({
-        "//tools/cc_target_os:platform_macos": COMPAT_APPLE_HEADERS + COMPAT_MAC_HEADERS +
-                                               COMPAT_NONWIN_HEADERS,
-        "//tools/cc_target_os:platform_ios": COMPAT_APPLE_HEADERS + COMPAT_IOS_HEADERS +
-                                             COMPAT_NONWIN_HEADERS,
-        "//tools/cc_target_os:android": COMPAT_ANDROID_HEADERS + COMPAT_LINUX_HEADERS +
-                                        COMPAT_NONMAC_HEADERS + COMPAT_NONWIN_HEADERS,
-        "//tools/cc_target_os:windows": COMPAT_WINDOWS_HEADERS + COMPAT_NONMAC_HEADERS,
+        # "//tools/cc_target_os:platform_macos": COMPAT_APPLE_HEADERS + COMPAT_MAC_HEADERS +
+        #                                        COMPAT_NONWIN_HEADERS,
+        # "//tools/cc_target_os:platform_ios": COMPAT_APPLE_HEADERS + COMPAT_IOS_HEADERS +
+        #                                      COMPAT_NONWIN_HEADERS,
+        # "//tools/cc_target_os:android": COMPAT_ANDROID_HEADERS + COMPAT_LINUX_HEADERS +
+        #                                 COMPAT_NONMAC_HEADERS + COMPAT_NONWIN_HEADERS,
+        # "//tools/cc_target_os:windows": COMPAT_WINDOWS_HEADERS + COMPAT_NONMAC_HEADERS,
         "//conditions:default": COMPAT_LINUX_HEADERS +
                                 COMPAT_NONMAC_HEADERS + COMPAT_NONWIN_HEADERS,
     }),
-    compatible_with = ["//buildenv/target:non_prod"],
     copts = select({
-        "//tools/cc_target_os:android": [
-            "-Ithird_party/crashpad/crashpad/compat/android",
-        ],
+        # "//tools/cc_target_os:android": [
+        #     "-Ithird_party/crashpad/compat/android",
+        # ],
         "//conditions:default": [],
     }),
     includes = select({
-        "//tools/cc_target_os:apple": [
-            "non_win",
-        ],
-        "//tools/cc_target_os:windows": [
-            "non_mac",
-            "win",
-        ],
+        # "//tools/cc_target_os:apple": [
+        #     "non_win",
+        # ],
+        # "//tools/cc_target_os:windows": [
+        #     "non_mac",
+        #     "win",
+        # ],
         "//conditions:default": [
             "non_mac",
             "non_win",
         ],
     }),
     linkopts = select({
-        "//tools/cc_target_os:android": ["-ldl"],
-        "//tools/cc_target_os:apple": [],
-        "//tools/cc_target_os:windows": [],
+        # "//tools/cc_target_os:android": ["-ldl"],
+        # "//tools/cc_target_os:apple": [],
+        # "//tools/cc_target_os:windows": [],
         "//conditions:default": ["-ldl"],
     }),
     deps = [
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/util:no_cfi_icall",
+        "//third_party/crashpad/util:no_cfi_icall",
         "//third_party/mini_chromium:base",
     ] + select({
-        "//tools/cc_target_os:windows": [
-            "//third_party/crashpad/crashpad/external_libraries/getopt",
-        ],
+        # "//tools/cc_target_os:windows": [
+        #     "//third_party/crashpad/external_libraries/getopt",
+        # ],
         "//conditions:default": [
-            "//third_party/crashpad/crashpad/external_libraries/xnu",
+            # "//third_party/crashpad/third_party/xnu",
         ],
     }),
-)
-
-bzl_library(
-    name = "includes_bzl",
-    srcs = ["includes.bzl"],
-    parse_tests = False,
-    visibility = ["//visibility:private"],
 )

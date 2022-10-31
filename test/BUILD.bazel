@@ -13,7 +13,6 @@
 # limitations under the License.
 
 load("//third_party/crashpad:copts.bzl", "CRASHPAD_COMMON_COPTS")
-load("//tools/build_defs/apple:ios.bzl", "ios_application", "ios_ui_test", "ios_unit_test")
 
 licenses(["notice"])
 
@@ -122,14 +121,14 @@ cc_library(
     testonly = True,
     srcs = CRASHPAD_TEST_SOURCES +
            select({
-               "//tools/cc_target_os:platform_macos": CRASHPAD_TEST_POSIX_SOURCES +
-                                                      CRASHPAD_TEST_POSIX_MULTIPROCESS_SOURCES +
-                                                      CRASHPAD_TEST_MACOS_SOURCES +
-                                                      CRASHPAD_MULTIPROCESS_TEST_SOURCES,
-               "//tools/cc_target_os:platform_ios": CRASHPAD_TEST_POSIX_SOURCES +
-                                                    CRASHPAD_TEST_IOS_SOURCES,
-               "//tools/cc_target_os:windows": CRASHPAD_TEST_WINDOWS_SOURCES +
-                                               CRASHPAD_MULTIPROCESS_TEST_SOURCES,
+               # "//tools/cc_target_os:platform_macos": CRASHPAD_TEST_POSIX_SOURCES +
+               #                                        CRASHPAD_TEST_POSIX_MULTIPROCESS_SOURCES +
+               #                                        CRASHPAD_TEST_MACOS_SOURCES +
+               #                                        CRASHPAD_MULTIPROCESS_TEST_SOURCES,
+               # "//tools/cc_target_os:platform_ios": CRASHPAD_TEST_POSIX_SOURCES +
+               #                                      CRASHPAD_TEST_IOS_SOURCES,
+               # "//tools/cc_target_os:windows": CRASHPAD_TEST_WINDOWS_SOURCES +
+               #                                 CRASHPAD_MULTIPROCESS_TEST_SOURCES,
                "//conditions:default": CRASHPAD_TEST_LINUX_SOURCES +
                                        CRASHPAD_TEST_POSIX_SOURCES +
                                        CRASHPAD_TEST_POSIX_MULTIPROCESS_SOURCES +
@@ -137,41 +136,41 @@ cc_library(
            }),
     hdrs = CRASHPAD_TEST_HEADERS +
            select({
-               "//tools/cc_target_os:apple": CRASHPAD_TEST_POSIX_HEADERS +
-                                             CRASHPAD_TEST_MACOS_HEADERS,
-               "//tools/cc_target_os:windows": CRASHPAD_TEST_WINDOWS_HEADERS,
+               # "//tools/cc_target_os:apple": CRASHPAD_TEST_POSIX_HEADERS +
+               #                               CRASHPAD_TEST_MACOS_HEADERS,
+               # "//tools/cc_target_os:windows": CRASHPAD_TEST_WINDOWS_HEADERS,
                "//conditions:default": CRASHPAD_TEST_LINUX_HEADERS +
                                        CRASHPAD_TEST_POSIX_HEADERS,
            }),
     copts = CRASHPAD_COMMON_COPTS,
     linkopts = select({
-        "//tools/cc_target_os:apple": [
-            "-lbsm",
-        ],
-        "//tools/cc_target_os:windows": [
-            "shell32.lib",
-        ],
+        # "//tools/cc_target_os:apple": [
+        #     "-lbsm",
+        # ],
+        # "//tools/cc_target_os:windows": [
+        #     "shell32.lib",
+        # ],
         "//conditions:default": [],
     }),
     deps = [
         "//testing/base/public:gunit_no_google3",
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/util",
+        "//third_party/crashpad/compat",
+        "//third_party/crashpad/util",
         "//third_party/mini_chromium:base",
     ] + select({
-        "//tools/cc_target_os:platform_macos": [
-            "//third_party/crashpad/crashpad/handler:handler_lib",
-            "//third_party/crashpad/crashpad/snapshot",
-            "//third_party/crashpad/crashpad/util:util_mac",
-            "//third_party/mini_chromium:base_mac",
-        ],
-        "//tools/cc_target_os:platform_ios": [
-            "//third_party/crashpad/crashpad/handler:common",
-            "//third_party/crashpad/crashpad/snapshot",
-            "//third_party/crashpad/crashpad/util:util_mac",
-            "//third_party/mini_chromium:base_mac",
-        ],
+        # "//tools/cc_target_os:platform_macos": [
+        #     "//third_party/crashpad/handler:handler_lib",
+        #     "//third_party/crashpad/snapshot",
+        #     "//third_party/crashpad/util:util_mac",
+        #     "//third_party/mini_chromium:base_mac",
+        # ],
+        # "//tools/cc_target_os:platform_ios": [
+        #     "//third_party/crashpad/handler:common",
+        #     "//third_party/crashpad/snapshot",
+        #     "//third_party/crashpad/util:util_mac",
+        #     "//third_party/mini_chromium:base_mac",
+        # ],
         "//conditions:default": [],
     }),
 )
@@ -198,14 +197,14 @@ cc_test(
         "scoped_temp_dir_test.cc",
         "test_paths_test.cc",
     ] + select({
-        "//tools/cc_target_os:apple": [
-            "multiprocess_posix_test.cc",
-            "mac/mach_multiprocess_test.cc",
-        ],
-        "//tools/cc_target_os:windows": [
-            "win/win_child_process_test.cc",
-            "win/win_multiprocess_test.cc",
-        ],
+        # "//tools/cc_target_os:apple": [
+        #     "multiprocess_posix_test.cc",
+        #     "mac/mach_multiprocess_test.cc",
+        # ],
+        # "//tools/cc_target_os:windows": [
+        #     "win/win_child_process_test.cc",
+        #     "win/win_multiprocess_test.cc",
+        # ],
         "//conditions:default": [
             "multiprocess_posix_test.cc",
         ],
@@ -221,8 +220,8 @@ cc_test(
         "//testing/base/public:gunit_no_google3",
         "//third_party/absl/flags:flag",
         "//third_party/crashpad:internal",
-        "//third_party/crashpad/crashpad/compat",
-        "//third_party/crashpad/crashpad/util",
+        "//third_party/crashpad/compat",
+        "//third_party/crashpad/util",
         "//third_party/mini_chromium:base",
     ],
 )
@@ -248,7 +247,7 @@ cc_library(
         "//testing/base/public:gunit_no_google3",
         "//third_party/mini_chromium:base",
     ] + select({
-        "//tools/cc_target_os:android": ["//third_party/crashpad/crashpad/util"],
+        # "//tools/cc_target_os:android": ["//third_party/crashpad/util"],
         "//conditions:default": [],
     }),
 )
@@ -265,111 +264,7 @@ cc_library(
         "//testing/base/public:gunit_no_google3",
         "//third_party/mini_chromium:base",
     ] + select({
-        "//tools/cc_target_os:android": ["//third_party/crashpad/crashpad/util"],
+        # "//tools/cc_target_os:android": ["//third_party/crashpad/util"],
         "//conditions:default": [],
     }),
-)
-
-objc_library(
-    name = "test_ios_test_lib",
-    testonly = 1,
-    srcs = CRASHPAD_TEST_SOURCES + [
-        "hex_string_test.cc",
-        "scoped_temp_dir_test.cc",
-    ],
-    copts = CRASHPAD_COMMON_COPTS,
-    features = ["-layering_check"],
-    tags = ["iosonly"],
-    deps = [
-        ":test",
-        "//testing/base/public:gunit_no_google3",
-        "//third_party/apple_frameworks:XCTest",
-        "//third_party/mini_chromium:base",
-        "//third_party/mini_chromium:testing",
-    ],
-    alwayslink = 1,
-)
-
-ios_unit_test(
-    name = "test_ios_test",
-    minimum_os_version = "13.0",
-    runner = "//testing/utp/ios:IOS_LATEST",
-    tags = ["iosonly"],
-    deps = [
-        ":test_ios_test_lib",
-        "//third_party/objective_c/google_toolbox_for_mac:GTM_GoogleTestRunner_GTM_USING_XCTEST",
-    ],
-)
-
-objc_library(
-    name = "test_ios_uitest_main_lib",
-    testonly = True,
-    srcs = [
-        "ios/host/cptest_application_delegate.h",
-        "ios/host/cptest_application_delegate.mm",
-        "ios/host/cptest_crash_view_controller.h",
-        "ios/host/cptest_crash_view_controller.mm",
-        "ios/host/cptest_shared_object.h",
-        "ios/host/handler_forbidden_allocators.cc",
-        "ios/host/handler_forbidden_allocators.h",
-        "ios/host/main.mm",
-    ],
-    copts = CRASHPAD_COMMON_COPTS,
-    features = ["-layering_check"],
-    tags = ["iosonly"],
-    deps = [
-        ":test",
-        "//third_party/crashpad/crashpad/client",
-        "//third_party/objective_c/eDistantObject",
-    ],
-)
-
-ios_application(
-    name = "ios_crash_xcuitests",
-    testonly = True,
-    bundle_id = "com.google.googletest.ios-crash-xcuitests",
-    families = [
-        "iphone",
-        "ipad",
-    ],
-    infoplists = ["ios/host/Info.plist"],
-    minimum_os_version = "13.0",
-    tags = ["iosonly"],
-    deps = [
-        ":test_ios_uitest_main_lib",
-        "//third_party/crashpad/crashpad/client",
-        "//third_party/objective_c/eDistantObject",
-    ],
-)
-
-objc_library(
-    name = "test_ios_uitestlib",
-    srcs = [
-        "ios/crash_type_xctest.mm",
-        "ios/host/cptest_shared_object.h",
-    ],
-    copts = CRASHPAD_COMMON_COPTS,
-    features = ["-layering_check"],
-    includes = [
-        "../",
-    ],
-    tags = ["iosonly"],
-    deps = [
-        "//third_party/crashpad/crashpad/util:util_mac",
-        "//third_party/objective_c/eDistantObject",
-    ],
-)
-
-ios_ui_test(
-    name = "test_ios_uitest",
-    timeout = "long",
-    # This test is expected to crash on nearly every test case.
-    args = [
-        "--disable_crash_reporter",
-    ],
-    minimum_os_version = "13.0",
-    runner = "//testing/utp/ios:IOS_LATEST",
-    tags = ["iosonly"],
-    test_host = ":ios_crash_xcuitests",
-    deps = [":test_ios_uitestlib"],
 )
