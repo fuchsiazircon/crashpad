@@ -1,7 +1,7 @@
 """Common compiler options."""
 
 load(
-    "//third_party/crashpad/crashpad/compat:includes.bzl",
+    "//third_party/crashpad/compat:includes.bzl",
     "CRASHPAD_COMPAT_INCLUDES_COPTS",
 )
 
@@ -62,7 +62,7 @@ WINDOWS_COPTS = CRASHPAD_MINI_CHROMIUM_INCLUDES + CRASHPAD_WINDOWS_UNICODE_COPTS
 DEFAULT_COPTS = CRASHPAD_MINI_CHROMIUM_INCLUDES + ["-Wa,--noexecstack", "-Wno-non-virtual-dtor"]
 
 CRASHPAD_COMMON_COPTS_SELECTOR = {
-    "//tools/cc_target_os:windows": WINDOWS_COPTS,
+    # "//tools/cc_target_os:windows": WINDOWS_COPTS,
     "//conditions:default": DEFAULT_COPTS,
 }
 
