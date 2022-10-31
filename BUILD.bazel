@@ -1,8 +1,6 @@
 # Description:
 #   Crashpad is a crash-reporting system.
 
-load("//tools/build_defs/testing:bzl_library.bzl", "bzl_library")
-load("//devtools/moe/builddefs:builddefs.bzl", "GenInternalCodebase")
 load("//third_party/crashpad:copts.bzl", "CRASHPAD_COMMON_COPTS")
 
 package(default_visibility = [
@@ -19,54 +17,21 @@ exports_files(["LICENSE"])
 
 package_group(
     name = "clients",
-    includes = [
-        # This takes priority over the `-//googlemac/iPhone/...` in `packages`.
-        "//googlemac/iPhone/Shared/Performance/Primes/v2:internal",
-    ],
-    packages = [
-        # Clients in googlemac/iPhone should use the Primes interface to Crashpad.
-        "-//googlemac/iPhone/...",
-        # Other clients (macOS, Linux, Windows, etc.) can directly use Crashpad.
-        "//...",
-    ],
+    packages = ["//..."],
 )
 
 # Makes crashpad headers available at their subdirectory locations.
 cc_library(
     name = "internal",
-    hdrs = ["crashpad/package.h"],
-    compatible_with = ["//buildenv/target:non_prod"],
+    hdrs = ["package.h"],
     copts = CRASHPAD_COMMON_COPTS,
-    includes = ["crashpad"],
+    includes = ["."],
     visibility = ["//third_party:__subpackages__"],
 )
 
 filegroup(
     name = "opensource_filegroup",
     srcs = glob([
-        "crashpad/**",
+        "**",
     ]),
-)
-
-GenInternalCodebase(
-    name = "crashpad_internal_codebase",
-    srcs = [
-        "opensource_filegroup",
-    ],
-    out = "crashpad_internal_codebase.tar",
-)
-
-bzl_library(
-    name = "minimum_os_bzl",
-    srcs = ["minimum_os.bzl"],
-    parse_tests = False,
-    visibility = ["//visibility:private"],
-)
-
-bzl_library(
-    name = "copts_bzl",
-    srcs = ["copts.bzl"],
-    visibility = [
-        "//third_party/crashpad:__subpackages__",
-    ],
 )
