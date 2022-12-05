@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6097902a_0ef6049b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 24521
+      },
+      "writtenOn": "2022-12-05T16:14:26Z",
+      "side": 1,
+      "message": "Changes look great but doesn\u0027t crashpad come from upstream somewhere? Should we go upstream to make these changes?\nWe may not build for Windows and iOS but other consumers of crashpad do and they might object to this.",
+      "revId": "6a01e6aa0ee4d32899f57f1efc96fa4909482db1",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
