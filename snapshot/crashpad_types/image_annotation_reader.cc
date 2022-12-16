@@ -26,13 +26,7 @@
 #include "client/annotation_list.h"
 #include "client/simple_string_dictionary.h"
 #include "snapshot/snapshot_constants.h"
-#if BUILDFLAG(IS_WIN)
-#include "util/win/traits.h"
-#elif BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_ANDROID)
 #include "util/linux/traits.h"
-#elif BUILDFLAG(IS_FUCHSIA)
-#include "util/fuchsia/traits.h"
-#endif
 
 namespace crashpad {
 
