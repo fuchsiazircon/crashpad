@@ -34,6 +34,24 @@
       "parentUuid": "6097902a_0ef6049b",
       "revId": "6a01e6aa0ee4d32899f57f1efc96fa4909482db1",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "32c69a0b_d9475ed1",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 46390
+      },
+      "writtenOn": "2022-12-16T04:02:07Z",
+      "side": 1,
+      "message": "They mentioned potentially sharing these BUILD files through automation tools like copybara, but Fuchsia doesn\u0027t have support for that yet.",
+      "parentUuid": "9e64b282_cbd53de9",
+      "revId": "6a01e6aa0ee4d32899f57f1efc96fa4909482db1",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
