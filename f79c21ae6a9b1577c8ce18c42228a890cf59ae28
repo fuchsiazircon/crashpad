@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b0c322ba_e70b6f8b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 46390
+      },
+      "writtenOn": "2023-01-04T00:12:11Z",
+      "side": 1,
+      "message": "Hey Roland, I think you\u0027ll need to send a change to upstream Chromium instead of this repo. My previous change to this repo got reverted when we sync to upstream: https://fuchsia.googlesource.com/third_party/crashpad/+/7f02b8e7f8fbeef18d21de80f6587721c2d0dbbb",
+      "revId": "f79c21ae6a9b1577c8ce18c42228a890cf59ae28",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
