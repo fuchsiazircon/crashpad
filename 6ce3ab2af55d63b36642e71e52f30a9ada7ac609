@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ae87ae77_978e7439",
+        "filename": "snapshot/BUILD.gn",
+        "patchSetId": 3
+      },
+      "lineNbr": 262,
+      "author": {
+        "id": 5030
+      },
+      "writtenOn": "2023-01-05T20:27:50Z",
+      "side": 1,
+      "message": "How will this work in the chromium build? I think we still track upstream",
+      "revId": "6ce3ab2af55d63b36642e71e52f30a9ada7ac609",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0a0b0847_02128aa3",
+        "filename": "snapshot/fuchsia/process_reader_fuchsia.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 181,
+      "author": {
+        "id": 5030
+      },
+      "writtenOn": "2023-01-05T20:27:50Z",
+      "side": 1,
+      "message": "Instead of de-tagging each pointer, would it make more sense to strip tags inside the ProcessMemory abstraction (https://cs.opensource.google/fuchsia/fuchsia/+/main:third_party/crashpad/src/util/process/process_memory.h;bpv\u003d1;bpt\u003d1) ?",
+      "revId": "6ce3ab2af55d63b36642e71e52f30a9ada7ac609",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
