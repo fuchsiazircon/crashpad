@@ -14,6 +14,7 @@
 
 #include "snapshot/fuchsia/process_reader_fuchsia.h"
 
+#include <lib/tbi/tbi.h>
 #include <lib/zx/thread.h>
 #include <link.h>
 #include <zircon/syscalls.h>
@@ -174,6 +175,11 @@ void ProcessReaderFuchsia::InitializeModules() {
   uintptr_t debug_address;
   zx_status_t status = process_->get_property(
       ZX_PROP_PROCESS_DEBUG_ADDR, &debug_address, sizeof(debug_address));
+
+  // The debug address may be tagged if hwasan is enabled. Since syscalls should
+  // not accept tagged pointers, we should strip it here.
+  debug_address = tbi::RemoveTag(debug_address);
+
   if (status != ZX_OK || debug_address == 0) {
     LOG(ERROR) << "zx_object_get_property ZX_PROP_PROCESS_DEBUG_ADDR";
     return;
@@ -186,6 +192,8 @@ void ProcessReaderFuchsia::InitializeModules() {
     LOG(ERROR) << "read link_map";
     return;
   }
+
+  map = tbi::RemoveTag(map);
 
   int i = 0;
   constexpr int kMaxDso = 1000;  // Stop after an unreasonably large number.
@@ -213,6 +221,8 @@ void ProcessReaderFuchsia::InitializeModules() {
       break;
     }
 
+    next = tbi::RemoveTag(next);
+
     constexpr auto k_link_map_name_offset = offsetof(link_map, l_name);
     zx_vaddr_t name_address;
     if (!process_memory_->Read(map + k_link_map_name_offset,
@@ -221,6 +231,8 @@ void ProcessReaderFuchsia::InitializeModules() {
       LOG(ERROR) << "Read name address";
       break;
     }
+
+    name_address = tbi::RemoveTag(name_address);
 
     std::string dsoname;
     if (!process_memory_->ReadCString(name_address, &dsoname)) {
