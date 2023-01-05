@@ -33,6 +33,24 @@
       "message": "Instead of de-tagging each pointer, would it make more sense to strip tags inside the ProcessMemory abstraction (https://cs.opensource.google/fuchsia/fuchsia/+/main:third_party/crashpad/src/util/process/process_memory.h;bpv\u003d1;bpt\u003d1) ?",
       "revId": "6ce3ab2af55d63b36642e71e52f30a9ada7ac609",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ca1392f7_e14bff0b",
+        "filename": "snapshot/fuchsia/process_reader_fuchsia.cc",
+        "patchSetId": 3
+      },
+      "lineNbr": 181,
+      "author": {
+        "id": 25261
+      },
+      "writtenOn": "2023-01-05T22:02:53Z",
+      "side": 1,
+      "message": "I guess it depends on the the semantics of VMAddress. Are VMAddresses meant to represent real untagged locations in memory, or language-level pointers which may be tagged? If the former, then I think stripping before calls to ProcessMemory seems more correct. If the latter, then stripping in ProcessMemory read/write methods is fine.",
+      "parentUuid": "0a0b0847_02128aa3",
+      "revId": "6ce3ab2af55d63b36642e71e52f30a9ada7ac609",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
