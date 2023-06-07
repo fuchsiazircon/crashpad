@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7a201f19_6a43718a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 21195
+      },
+      "writtenOn": "2023-06-07T20:04:36Z",
+      "side": 1,
+      "message": "Removing myself (not on Fuchsia any more).",
+      "revId": "4f5dfc238f60c431a5f38c22cee22dc3cd9586e7",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
