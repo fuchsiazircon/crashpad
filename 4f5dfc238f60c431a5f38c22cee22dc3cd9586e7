@@ -16,6 +16,23 @@
       "message": "Removing myself (not on Fuchsia any more).",
       "revId": "4f5dfc238f60c431a5f38c22cee22dc3cd9586e7",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a7ae3ec6_50c7feb2",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5050
+      },
+      "writtenOn": "2023-06-07T20:35:41Z",
+      "side": 1,
+      "message": "We don\u0027t cary any local changes to Crashpad, can send this change to https://chromium.googlesource.com/crashpad/crashpad/?",
+      "revId": "4f5dfc238f60c431a5f38c22cee22dc3cd9586e7",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
