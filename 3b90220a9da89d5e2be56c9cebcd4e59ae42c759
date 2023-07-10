@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "515489d8_04e3b387",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 29352
+      },
+      "writtenOn": "2023-07-10T22:13:10Z",
+      "side": 1,
+      "message": "as discussed offline, this will have to be done in the upstream Crashpad repo – this is just the intermediary Fuchsia mirror",
+      "revId": "3b90220a9da89d5e2be56c9cebcd4e59ae42c759",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
