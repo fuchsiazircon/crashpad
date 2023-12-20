@@ -22,6 +22,7 @@ import tempfile
 import mig_fix
 import mig_gen
 
+from pathlib import Path
 
 def _try_remove(*paths):
     for path in paths:
@@ -46,26 +47,44 @@ def _wrap_arch_guards(file, arch):
     return contents
 
 
-def _write_file(path, data):
-    with open(path, 'w') as file:
-        file.write(data)
+def _write_file_if_changed(path: str, data: str):
+    tmpf = Path(path + '.tmp')
+    tmpf.write_text(data)
+    p = Path(path)
+    if not p.exists() or not filecmp.cmp(p, tmpf):
+        tmpf.rename(p)
+    else:  # contents are unchanged, leave old timestamp
+        tmp.unlink()
 
 
 def main(args):
     parsed = mig_gen.parse_args(args, multiple_arch=True)
 
-    _try_remove(parsed.user_c, parsed.server_c, parsed.user_h, parsed.server_h)
+    # Keep old copies of parser.{user,server}_{c,h} to write-if-changed.
 
+    # For single or unspecified arch:
     if len(parsed.arch) <= 1:
-        _generate_and_fix(parsed.user_c, parsed.server_c, parsed.user_h,
-                          parsed.server_h, parsed.defs, parsed.include,
-                          parsed.sdk, parsed.clang_path, parsed.mig_path,
-                          parsed.migcom_path,
-                          parsed.arch[0] if len(parsed.arch) >= 1 else None)
+        with tempfile.TemporaryDirectory(prefix=os.path.basename(sys.argv[0]) + '_') as temp_dir:
+            user_c = os.path.join(temp_dir, os.path.basename(parsed.user_c))
+            server_c = os.path.join(temp_dir, os.path.basename(parsed.server_c))
+            user_h = os.path.join(temp_dir, os.path.basename(parsed.user_h))
+            server_h = os.path.join(temp_dir, os.path.basename(parsed.server_h))
+            _generate_and_fix(user_c, server_c, user_h,
+                              server_h, parsed.defs, parsed.include,
+                              parsed.sdk, parsed.clang_path, parsed.mig_path,
+                              parsed.migcom_path,
+                              parsed.arch[0] if len(parsed.arch) >= 1 else None)
+            # No need for architecture-specific #if guards.
+
+            _write_file_if_changed(parsed.user_c, Path(user_c).read_text())
+            _write_file_if_changed(parsed.server_c, Path(server_c).read_text())
+            _write_file_if_changed(parsed.user_h, Path(user_h).read_text())
+            _write_file_if_changed(parsed.server_h, Path(server_h).read_text())
+
         return 0
 
-    # Run mig once per architecture, and smush everything together, wrapped in
-    # in architecture-specific #if guards.
+    # Run mig once per architecture, and concatenate everything together,
+    # wrapped in in architecture-specific #if guards.
 
     user_c_data = ''
     server_c_data = ''
@@ -73,9 +92,7 @@ def main(args):
     server_h_data = ''
 
     for arch in parsed.arch:
-        # Python 3: use tempfile.TempDirectory instead
-        temp_dir = tempfile.mkdtemp(prefix=os.path.basename(sys.argv[0]) + '_')
-        try:
+        with tempfile.TemporaryDirectory(prefix=os.path.basename(sys.argv[0]) + '_') as temp_dir:
             user_c = os.path.join(temp_dir, os.path.basename(parsed.user_c))
             server_c = os.path.join(temp_dir, os.path.basename(parsed.server_c))
             user_h = os.path.join(temp_dir, os.path.basename(parsed.user_h))
@@ -88,13 +105,11 @@ def main(args):
             server_c_data += _wrap_arch_guards(server_c, arch)
             user_h_data += _wrap_arch_guards(user_h, arch)
             server_h_data += _wrap_arch_guards(server_h, arch)
-        finally:
-            shutil.rmtree(temp_dir)
 
-    _write_file(parsed.user_c, user_c_data)
-    _write_file(parsed.server_c, server_c_data)
-    _write_file(parsed.user_h, user_h_data)
-    _write_file(parsed.server_h, server_h_data)
+    _write_file_if_changed(parsed.user_c, user_c_data)
+    _write_file_if_changed(parsed.server_c, server_c_data)
+    _write_file_if_changed(parsed.user_h, user_h_data)
+    _write_file_if_changed(parsed.server_h, server_h_data)
 
 
 if __name__ == '__main__':
