@@ -16,6 +16,24 @@
       "message": "I don\u0027t know enough about crashpad to truly review this, but AFAIK typically we try to upstream everything here. Can we try to get this upstreamed and then roll our crashpad instead?",
       "revId": "1117c3d0fe868d451cf697fcea0a205c1b6cc832",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "797327a2_baccb2df",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 55804
+      },
+      "writtenOn": "2023-12-20T23:29:16Z",
+      "side": 1,
+      "message": "I could try to upstream.  Can you advise where would be the best channel/contact?",
+      "parentUuid": "620693c1_c5f1a278",
+      "revId": "1117c3d0fe868d451cf697fcea0a205c1b6cc832",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
