@@ -34,6 +34,24 @@
       "parentUuid": "620693c1_c5f1a278",
       "revId": "1117c3d0fe868d451cf697fcea0a205c1b6cc832",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0c4bed68_13218a5f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 63004
+      },
+      "writtenOn": "2023-12-20T23:31:30Z",
+      "side": 1,
+      "message": "Looks like it\u0027s hosted on the chromium gerrit: https://chromium-review.googlesource.com/q/project:crashpad/crashpad\n\nHere\u0027s the repository itself which has getting started and developer guides: https://chromium.googlesource.com/crashpad/crashpad/",
+      "parentUuid": "797327a2_baccb2df",
+      "revId": "1117c3d0fe868d451cf697fcea0a205c1b6cc832",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
