@@ -52,6 +52,24 @@
       "parentUuid": "797327a2_baccb2df",
       "revId": "1117c3d0fe868d451cf697fcea0a205c1b6cc832",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "41f3941f_05743600",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 63004
+      },
+      "writtenOn": "2023-12-20T23:56:00Z",
+      "side": 1,
+      "message": "Oh and mmentovai@ is typically the PoC afaik, he should be able to help point you to the right reviewers.",
+      "parentUuid": "0c4bed68_13218a5f",
+      "revId": "1117c3d0fe868d451cf697fcea0a205c1b6cc832",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
