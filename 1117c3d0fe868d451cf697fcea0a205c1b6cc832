@@ -70,6 +70,24 @@
       "parentUuid": "0c4bed68_13218a5f",
       "revId": "1117c3d0fe868d451cf697fcea0a205c1b6cc832",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fa7136ed_14c633fa",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 55804
+      },
+      "writtenOn": "2023-12-21T00:03:25Z",
+      "side": 1,
+      "message": "Now ported to https://chromium-review.googlesource.com/c/crashpad/crashpad/+/5142393",
+      "parentUuid": "41f3941f_05743600",
+      "revId": "1117c3d0fe868d451cf697fcea0a205c1b6cc832",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
