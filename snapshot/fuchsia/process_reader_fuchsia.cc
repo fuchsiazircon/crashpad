@@ -47,7 +47,7 @@ void GetStackRegions(
 #error Port
 #endif
 
-  // TODO(fxbug.dev/74897): make this work for stack overflows, e.g., by looking
+  // TODO(fxbug.dev/42154629): make this work for stack overflows, e.g., by looking
   // up using the initial stack pointer (sp) when the thread was created. Right
   // now, it gets the stack by getting the mapping that contains the current sp.
   // But in the case of stack overflows, the current sp is by definition outside
@@ -235,7 +235,7 @@ void ProcessReaderFuchsia::InitializeModules() {
     // Crashpad needs to use the same module name at run time for symbol
     // resolution to work properly.
     //
-    // TODO: https://fxbug.dev/6057 - once Crashpad switches to elf-search, the
+    // TODO: https://fxbug.dev/42138764 - once Crashpad switches to elf-search, the
     // following overwrites won't be necessary as only shared libraries will
     // have a soname at runtime, just like at build time.
     //
