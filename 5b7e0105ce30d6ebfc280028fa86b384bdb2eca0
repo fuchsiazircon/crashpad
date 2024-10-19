@@ -16,6 +16,23 @@
       "message": "this change should happen in the crashpad repo. It\u0027s part of chromium.",
       "revId": "5b7e0105ce30d6ebfc280028fa86b384bdb2eca0",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8cc837e2_a56ae3d6",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 33577
+      },
+      "writtenOn": "2024-10-19T23:50:29Z",
+      "side": 1,
+      "message": "This was submitted upstream, however, it looks like an infrastructure issue is preventing the upstream patch from being copied to Fuchsia.",
+      "revId": "5b7e0105ce30d6ebfc280028fa86b384bdb2eca0",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ],
   "submitRequirementResults": [
